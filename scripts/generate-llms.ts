@@ -6,7 +6,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse } from "svelte/compiler";
 import { glob } from "tinyglobby";
-import { loadDemos } from "../src/load-demos.ts";
+import { loadDemos, ownComponents } from "../src/load-demos.ts";
 
 const OUT = "llms/components";
 const slug = (name: string) =>
@@ -78,12 +78,7 @@ await mkdir(OUT, { recursive: true });
 const pages: string[] = [];
 for (const demo of await loadDemos()) {
   const components = demo.components.split("\n").filter(Boolean);
-  // Demos borrow other components for their controls; only document the ones they're about.
-  const own = components.filter(
-    (c) =>
-      !["Button", "Slider", "Checkbox", "Divider", "Menu", "MenuItem"].includes(c) ||
-      slug(demo.friendlyName).includes(c.toLowerCase()),
-  );
+  const own = ownComponents(demo);
   const imports = components.filter((c) => exported.has(c));
 
   let page = `# ${demo.friendlyName}\n`;

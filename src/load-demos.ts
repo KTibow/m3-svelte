@@ -30,3 +30,19 @@ export async function loadDemos(): Promise<Demo[]> {
     }),
   );
 }
+
+/** Components that demos borrow for their controls, and the demo that's actually about each. */
+const borrowed: Record<string, string> = {
+  Button: "Button",
+  FAB: "FAB",
+  Checkbox: "Checkbox",
+  Slider: "Slider",
+  Menu: "Menu",
+  MenuItem: "Menu",
+};
+
+/** The components a demo is about, without the ones it only borrows. */
+export const ownComponents = (demo: Demo) =>
+  demo.components
+    .split("\n")
+    .filter((c) => c && (!Object.hasOwn(borrowed, c) || borrowed[c] == demo.friendlyName));

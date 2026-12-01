@@ -1,5 +1,5 @@
 import type { Plugin } from "vite";
-import { loadDemos } from "./src/load-demos.ts";
+import { loadDemos, ownComponents } from "./src/load-demos.ts";
 import { glob } from "tinyglobby";
 import { resolve } from "node:path";
 import shiki from "./shiki.ts";
@@ -44,19 +44,13 @@ export function demosPlugin(): Plugin {
         .map((c) => `import ${c} from "${getFile(c).replace("src/lib", "#lib")}";`)
         .join("\n");
 
-      const relevantLinksData = demoComponents
-        .filter((c) =>
-          c.toLowerCase() == friendlyName.toLowerCase()
-            ? true
-            : !["Checkbox", "Divider", "Button"].includes(c),
-        )
-        .map((c) => ({
-          title: c.length > 10 ? `${c}.sv` : `${c}.svelte`,
-          link: getFile(c).replace(
-            "src/lib",
-            "https://github.com/KTibow/m3-svelte/blob/main/src/lib",
-          ),
-        }));
+      const relevantLinksData = ownComponents(demo).map((c) => ({
+        title: c.length > 10 ? `${c}.sv` : `${c}.svelte`,
+        link: getFile(c).replace(
+          "src/lib",
+          "https://github.com/KTibow/m3-svelte/blob/main/src/lib",
+        ),
+      }));
 
       // Escape for template literal
       const escapedMinimalDemoHtml = (await shiki(minimalDemo, "svelte"))
