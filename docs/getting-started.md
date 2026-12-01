@@ -27,28 +27,35 @@ Keep `cssTarget`: it stops the minifier from rewriting `light-dark()`, which wou
 
 ## 3. Add the styles
 
-Pick colors in the [theme editor](https://kendell.dev/m3-svelte/theme): its Copy button gives you
-a complete `app.css`. Or bake `theme.css` with a script, as in [theming.md](./theming.md), and
-write `app.css` around it:
+Pick your colors in the [theme editor](https://kendell.dev/m3-svelte/theme) and click Copy. You get
+a whole stylesheet: M3 Svelte's imports, the `--m3-density` function, and your colors. Paste it
+into `app.css`, then add the font and base text styles:
 
 ```css
 /* app.css */
 @import "m3-svelte/etc/styles.css";
 @import "m3-svelte/etc/recommended-styles.css";
-@import "./theme.css";
-@import "@fontsource-variable/google-sans-flex/opsz.css";
+@import "@fontsource-variable/google-sans-flex/opsz.css"; /* add */
 
-/* Required: components size themselves with this. See customizing.md to change density. */
 @function --m3-density(--size) {
   result: var(--size);
 }
+:root {
+  color-scheme: light dark;
+  --m3c-surface: light-dark(#fdf7fe, #0f0d12);
+  /* ...the rest of your colors */
+}
 
+/* add */
 :root {
   @apply --m3-body-large;
   background-color: var(--m3c-surface);
   color: var(--m3c-on-surface);
 }
 ```
+
+If you can't use the editor, generate the colors with a script instead; see
+[theming.md](./theming.md).
 
 Import `app.css` from your root `+layout.svelte` (or your entry file without SvelteKit).
 

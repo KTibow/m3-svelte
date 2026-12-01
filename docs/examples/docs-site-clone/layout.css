@@ -1,12 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap");
 
-@import "m3-svelte/etc/styles.css";
-@import "m3-svelte/etc/recommended-styles.css";
-@import "./theme.css"; /* see theming.md */
-
-@function --m3-density(--size) {
-  result: var(--size);
-}
+/* snip: theme snippet (the theme editor's Copy output) */
 
 :root {
   @apply --m3-body-large;
