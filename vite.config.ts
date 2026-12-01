@@ -11,7 +11,11 @@ export default defineConfig({
     sveltekit({
       compilerOptions: { runes: true },
       adapter: adapter(),
-      paths: { relative: false },
+      paths: {
+        relative: false,
+        base: (process.env.BASE_PATH || "") as "" | `/${string}`,
+        origin: process.env.ORIGIN || undefined,
+      },
       prerender: { handleHttpError: "warn" },
     }),
     demosPlugin(),

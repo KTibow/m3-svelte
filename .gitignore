@@ -4,7 +4,7 @@ node_modules
 /.svelte-kit
 /build
 /package
-/docs/components
+/llms/components
 
 # Vite
 vite.config.js.timestamp-*

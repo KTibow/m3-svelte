@@ -1,5 +1,5 @@
 /**
- * Writes docs/components/*.md for the npm package, so agents and humans can read a
+ * Writes llms/components/*.md for the npm package, so agents and humans can read a
  * component's usage without interpreting its source. Runs from prepack, after
  * svelte-package, because the prop types come from the emitted .d.ts files.
  */
@@ -8,7 +8,7 @@ import { parse } from "svelte/compiler";
 import { glob } from "tinyglobby";
 import { loadDemos } from "../src/load-demos.ts";
 
-const OUT = "docs/components";
+const OUT = "llms/components";
 const slug = (name: string) =>
   name
     .toLowerCase()
@@ -125,4 +125,4 @@ for (const demo of await loadDemos()) {
 }
 
 await writeFile(`${OUT}/README.md`, `# Components\n\n${pages.join("\n")}\n`);
-console.log(`docs: wrote ${pages.length} component pages`);
+console.log(`llms: wrote ${pages.length} component pages`);
