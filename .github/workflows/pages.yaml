@@ -30,11 +30,13 @@ jobs:
           version: latest
           runtime: node@latest
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v6
-        with:
-          static_site_generator: sveltekit
       - name: Run build
         run: pnpm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          ORIGIN: ${{ steps.pages.outputs.origin }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
