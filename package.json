@@ -116,7 +116,8 @@
     "theming"
   ],
   "sideEffects": [
-    "./package/etc/layer.js"
+    "./package/etc/layer.js",
+    "./src/lib/etc/layer.ts"
   ],
   "pnpm": {
     "onlyBuiltDependencies": [
