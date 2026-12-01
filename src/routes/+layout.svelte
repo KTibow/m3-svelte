@@ -65,7 +65,7 @@
         />
       {/each}
       {#if inDocs || innerWidth >= 840}
-        {#each [["Quick start", resolve("docs/quick-start")], ["Walkthrough", resolve("docs/detailed-walkthrough")], ["llms.txt", "/llms.txt"]] as [text, href]}
+        {#each [["Quick start", resolve("docs/quick-start")], ["Walkthrough", resolve("docs/detailed-walkthrough")]] as [text, href]}
           <NavCMLXItem
             variant="auto"
             {href}
