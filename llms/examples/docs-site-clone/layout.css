@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap");
 
-/* snip: theme snippet */
+/* snip: theme snippet (the theme editor's Copy output) */
 
 :root {
   @apply --m3-body-large;

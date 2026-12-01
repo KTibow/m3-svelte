@@ -69,6 +69,7 @@ import { functionsMixins } from "vite-plugin-functions-mixins";
 import { tokenShaker } from "vite-plugin-token-shaker";
 
 export default defineConfig({
+  build: { cssTarget: "esnext" },
   plugins: [svelte(), functionsMixins({ deps: ["m3-svelte"] }), tokenShaker()],
 });`}
         />
@@ -80,6 +81,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { functionsMixins } from "vite-plugin-functions-mixins";
 
 export default defineConfig({
+  build: { cssTarget: "esnext" },
   plugins: [svelte(), functionsMixins({ deps: ["m3-svelte"] })],
 });`}
         />
@@ -93,6 +95,7 @@ import { functionsMixins } from "vite-plugin-functions-mixins";
 import { tokenShaker } from "vite-plugin-token-shaker";
 
 export default defineConfig({
+  build: { cssTarget: "esnext" },
   plugins: [sveltekit(), functionsMixins({ deps: ["m3-svelte"] }), tokenShaker()],
 });`}
       />
@@ -104,6 +107,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { functionsMixins } from "vite-plugin-functions-mixins";
 
 export default defineConfig({
+  build: { cssTarget: "esnext" },
   plugins: [sveltekit(), functionsMixins({ deps: ["m3-svelte"] })],
 });`}
       />
