@@ -1230,12 +1230,7 @@ let open = $state(false);
     {time ? `Time: ${time}` : "Pick a time"}
   </Button>
   {#if open}
-    <TimePickerDial
-      {time}
-      clearable
-      setTime={(t) => (time = t)}
-      close={() => (open = false)}
-    />
+    <TimePickerDial {time} clearable setTime={(t) => (time = t)} close={() => (open = false)} />
   {/if}
 {/snippet}
 ```
