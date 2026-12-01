@@ -51,3 +51,15 @@ You still define `--m3-density` yourself, as in [getting-started.md](./getting-s
 `m3-svelte/etc/livetheme/` has themes that compute the whole scheme in CSS from one color,
 `--m3v-source`. They approximate Material Color Utilities rather than match it, so prefer a baked
 theme when the color is fixed.
+
+```css
+@import "m3-svelte/etc/livetheme/tonalspot2025.css";
+
+:root {
+  color-scheme: light dark;
+  --m3v-source: #2e7d32;
+}
+```
+
+The other files there are other variants: `expressive`, `fruitsalad`, `neutral`, `rainbow` and
+`vibrant`, each for the 2021 or 2025 spec (`fruitsalad` and `rainbow` are 2021 only).

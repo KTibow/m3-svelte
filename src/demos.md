@@ -440,6 +440,23 @@ let supporting = $derived(
 
 > Warning: Not updated to M3 Expressive
 
+Notes:
+
+A Menu is only the surface: it doesn't open, close or position itself. For a button with a menu, use a SplitButton, or put the Menu in a `<details>` with a Button as its `<summary>`:
+
+```svelte
+<details bind:open>
+  <Button summary variant="text" iconType="full" aria-label="More">
+    <Icon icon={iconMoreVert} />
+  </Button>
+  <div style="position: absolute">
+    <Menu>
+      <MenuItem onclick={() => (open = false)}>Share</MenuItem>
+    </Menu>
+  </div>
+</details>
+```
+
 Minimal demo:
 
 ```svelte
@@ -705,6 +722,10 @@ let selected = $state(false);
 ```
 
 ## Progress
+
+Notes:
+
+The wavy bars are SVGs whose `width` and `height` props only set the viewBox, so they scale with CSS instead of having a fixed size. To size one, style the SVG, like `.player :global(svg[role="progressbar"]) { width: 100%; }`, and set `width` near its rendered width in pixels so the wave and stroke keep their proportions.
 
 Minimal demo:
 

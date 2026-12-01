@@ -54,8 +54,29 @@ into `app.css`, then add the font and base text styles:
 }
 ```
 
-If you can't use the editor, generate the colors with a script instead; see
-[theming.md](./theming.md).
+If you can't use the editor (for example, you're a coding agent), start with a live theme, which
+computes the colors in CSS from one source color. Use this as `app.css`:
+
+```css
+/* app.css */
+@import "m3-svelte/etc/styles.css";
+@import "m3-svelte/etc/recommended-styles.css";
+@import "m3-svelte/etc/livetheme/tonalspot2025.css";
+@import "@fontsource-variable/google-sans-flex/opsz.css";
+
+@function --m3-density(--size) {
+  result: var(--size);
+}
+:root {
+  color-scheme: light dark;
+  --m3v-source: #6750a4; /* your brand color */
+  @apply --m3-body-large;
+  background-color: var(--m3c-surface);
+  color: var(--m3c-on-surface);
+}
+```
+
+To bake exact colors from a script instead, see [theming.md](./theming.md).
 
 Import `app.css` from your root `+layout.svelte` (or your entry file without SvelteKit).
 
@@ -73,5 +94,4 @@ Each component has a page in [components/](./components/README.md).
 
 ## Harmless warnings
 
-- pnpm may warn that `vite-plugin-functions-mixins` wants Vite 7. It works with Vite 8.
 - `svelte-check` reports `Unknown at rule @apply`. The Vite plugin handles `@apply` at build time.
