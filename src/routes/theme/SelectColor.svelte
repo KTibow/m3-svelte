@@ -10,23 +10,12 @@
   import Icon from "#lib/misc/Icon.svelte";
   import Button from "#lib/buttons/Button.svelte";
 
-  import { secondarySourceColor, sourceColor } from "../state";
+  import { secondarySourceColor, sourceColor, resolveColor } from "../state";
   import { browser } from "$app/env";
 
   let { showSecondary = false }: { showSecondary?: boolean } = $props();
 
-  function resolveSystemColor(name: string) {
-    if (!browser) return undefined;
-    const temp = document.createElement("div");
-    temp.style.color = name;
-    document.body.appendChild(temp);
-    const resolved = getComputedStyle(temp).color;
-    document.body.removeChild(temp);
-    const match = resolved.match(/\d+/g);
-    if (!match) return undefined;
-    const [r, g, b] = match.map(Number);
-    return (0xff << 24) | (r << 16) | (g << 8) | b;
-  }
+  const resolveSystemColor = (name: string) => (browser ? resolveColor(name) : undefined);
 </script>
 
 {#snippet palette(bg: string)}

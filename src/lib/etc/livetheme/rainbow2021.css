@@ -31,7 +31,13 @@
 @property --rq{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rr{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rs{syntax:"<color>";inherits:true;initial-value:#000}
+:root {
+  color-scheme: light dark;
+}
 @layer tokens {
+  :root {
+    --m3v-source: AccentColor;
+  }
   :root, .m3-theme {
     --m3c-surface: light-dark(#f9f9f9,#131313);
     --m3c-surface-container-lowest: light-dark(#fff,#0e0e0e);

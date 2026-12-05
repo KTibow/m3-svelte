@@ -7,7 +7,7 @@ docs, see the [website](https://kendell.dev/m3-svelte/).
 | Read this                                  | When you want to                                             |
 | ------------------------------------------ | ------------------------------------------------------------ |
 | [getting-started.md](./getting-started.md) | set up a project                                             |
-| [theming.md](./theming.md)                 | make a color theme                                           |
+| [theming.md](./theming.md)                 | use the user's accent color, pin a brand color, bake a theme |
 | [customizing.md](./customizing.md)         | build your own components, use tokens, avoid common mistakes |
 | [components/](#components)                 | use a specific component: examples, props, defaults          |
 | [examples/](./examples/)                   | see whole apps: a todo list, a notes app, a docs site        |

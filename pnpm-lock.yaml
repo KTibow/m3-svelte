@@ -96,9 +96,6 @@ importers:
       vite-plugin-functions-mixins:
         specifier: ^0.5.0
         version: 0.5.0(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0))
-      vite-plugin-token-shaker:
-        specifier: ^0.0.7
-        version: 0.0.7(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0))
 
 packages:
 
@@ -1538,11 +1535,6 @@ packages:
     resolution: {integrity: sha512-uUIs3k+gZoaYDOgzKXqWQ3QtLPY2Uwuma5ExUvtHFjajDye10ViL/Bt8iUIeGmremIJT2PHrKw/n9Mx1AOC2Nw==}
     peerDependencies:
       vite: ^8.0.0
-
-  vite-plugin-token-shaker@0.0.7:
-    resolution: {integrity: sha512-187NlchmvbFeuYcVsFIM6yNMiIrfeOy+y75Ang6MI29bOT4NsFmNWPbWluBLlLzl2whSKeCJV9av0EFWIGrL4A==}
-    peerDependencies:
-      vite: ^7.2.4
 
   vite@8.3.6:
     resolution: {integrity: sha512-UI7dK29NnS54Fk+mmo7o+jI6U8Fp7hDl+X5Q1k45WH+d4dSlbLVUETGQ+hfkNgvLQGyoElPj837nZyv4MBc0VA==}
@@ -3052,10 +3044,6 @@ snapshots:
       vfile-message: 4.0.4
 
   vite-plugin-functions-mixins@0.5.0(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)):
-    dependencies:
-      vite: 8.3.6(@types/node@26.6.6)(jiti@2.7.0)
-
-  vite-plugin-token-shaker@0.0.7(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)):
     dependencies:
       vite: 8.3.6(@types/node@26.6.6)(jiti@2.7.0)
 

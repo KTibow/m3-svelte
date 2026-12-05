@@ -3,10 +3,11 @@ import { defineConfig } from "vite";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { demosPlugin } from "./vite-plugin-demos.ts";
 import { shikiPlugin } from "./vite-plugin-shiki.ts";
-import { tokenShaker } from "vite-plugin-token-shaker";
 import { functionsMixins } from "vite-plugin-functions-mixins";
 
 export default defineConfig({
+  // as the quick start says: without it, the minifier rewrites light-dark()
+  build: { cssTarget: "esnext" },
   plugins: [
     sveltekit({
       compilerOptions: { runes: true },
@@ -20,7 +21,6 @@ export default defineConfig({
     }),
     demosPlugin(),
     shikiPlugin(),
-    tokenShaker(),
     functionsMixins(),
   ],
 });

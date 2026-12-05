@@ -27,36 +27,6 @@ Keep `cssTarget`: it stops the minifier from rewriting `light-dark()`, which wou
 
 ## 3. Add the styles
 
-Pick your colors in the [theme editor](https://kendell.dev/m3-svelte/theme) and click Copy. You get
-a whole stylesheet: M3 Svelte's imports, the `--m3-density` function, and your colors. Paste it
-into `app.css`, then add the font and base text styles:
-
-```css
-/* app.css */
-@import "m3-svelte/etc/styles.css";
-@import "m3-svelte/etc/recommended-styles.css";
-@import "@fontsource-variable/google-sans-flex/opsz.css"; /* add */
-
-@function --m3-density(--size) {
-  result: var(--size);
-}
-:root {
-  color-scheme: light dark;
-  --m3c-surface: light-dark(#fdf7fe, #0f0d12);
-  /* ...the rest of your colors */
-}
-
-/* add */
-:root {
-  @apply --m3-body-large;
-  background-color: var(--m3c-surface);
-  color: var(--m3c-on-surface);
-}
-```
-
-If you can't use the editor (for example, you're a coding agent), start with a live theme, which
-computes the colors in CSS from one source color. Use this as `app.css`:
-
 ```css
 /* app.css */
 @import "m3-svelte/etc/styles.css";
@@ -64,21 +34,22 @@ computes the colors in CSS from one source color. Use this as `app.css`:
 @import "m3-svelte/etc/livetheme/tonalspot2025.css";
 @import "@fontsource-variable/google-sans-flex/opsz.css";
 
+/* Required: components size themselves with this. See customizing.md to change density. */
 @function --m3-density(--size) {
   result: var(--size);
 }
+
 :root {
-  color-scheme: light dark;
-  --m3v-source: #6750a4; /* your brand color */
   @apply --m3-body-large;
   background-color: var(--m3c-surface);
   color: var(--m3c-on-surface);
 }
 ```
 
-To bake exact colors from a script instead, see [theming.md](./theming.md).
-
 Import `app.css` from your root `+layout.svelte` (or your entry file without SvelteKit).
+
+The colors follow the user's system accent color and light/dark preference. To use your own
+colors, see [theming.md](./theming.md).
 
 ## 4. Use components
 

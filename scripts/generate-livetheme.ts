@@ -1038,7 +1038,13 @@ const registered = [...pd, ...backing].map((x) => x.slice(0, x.indexOf(":")));
 const css = `${registered
   .map((x) => `@property ${x}{syntax:"<color>";inherits:true;initial-value:#000}`)
   .join("\n")}
+:root {
+  color-scheme: light dark;
+}
 @layer tokens {
+  :root {
+    --m3v-source: AccentColor;
+  }
   :root, .m3-theme {
     ${aliases.join(";\n    ")};
   }
