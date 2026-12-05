@@ -4,52 +4,52 @@
 @property --htl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hnl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hvl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r0l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r0d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r1d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r2l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r2d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r3l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r3d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r4l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r4d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r5l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r5d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r7l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r7d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r8l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r8d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --ral{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rbl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rcl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rcd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rdd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rel{syntax:"<color>";inherits:true;initial-value:#000}
-@property --red{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rhl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rhd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rid{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rjl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rjd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rll{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rld{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rmd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rnl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rnd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rvl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rvd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rwl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rwd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rxl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rxd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --ryl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --ryd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rzl{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rzd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r10l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r10d{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r11l{syntax:"<color>";inherits:true;initial-value:#000}
-@property --r11d{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r0{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r1{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r2{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r3{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r4{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r5{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r6{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r7{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r8{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r9{syntax:"<color>";inherits:true;initial-value:#000}
+@property --ra{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rb{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rc{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rd{syntax:"<color>";inherits:true;initial-value:#000}
+@property --re{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rf{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rg{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rh{syntax:"<color>";inherits:true;initial-value:#000}
+@property --ri{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rj{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rk{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rl{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rm{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rn{syntax:"<color>";inherits:true;initial-value:#000}
+@property --ro{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rp{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rq{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rr{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rs{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rt{syntax:"<color>";inherits:true;initial-value:#000}
+@property --ru{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rv{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rw{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rx{syntax:"<color>";inherits:true;initial-value:#000}
+@property --ry{syntax:"<color>";inherits:true;initial-value:#000}
+@property --rz{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r10{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r11{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r12{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r13{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r14{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r15{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r16{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r17{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r18{syntax:"<color>";inherits:true;initial-value:#000}
+@property --r19{syntax:"<color>";inherits:true;initial-value:#000}
 :root {
   color-scheme: light dark;
 }
@@ -58,44 +58,44 @@
     --m3v-source: AccentColor;
   }
   :root, .m3-theme {
-    --m3c-surface: light-dark(var(--r0l),var(--r0d));
-    --m3c-surface-container-lowest: light-dark(#ffffff,var(--r1d));
-    --m3c-surface-container-low: light-dark(var(--r2l),var(--r2d));
-    --m3c-surface-container: light-dark(var(--r3l),var(--r3d));
-    --m3c-surface-container-high: light-dark(var(--r4l),var(--r4d));
-    --m3c-surface-container-highest: light-dark(var(--r5l),var(--r5d));
-    --m3c-on-surface: light-dark(var(--r2d),var(--r5l));
-    --m3c-on-surface-variant: light-dark(var(--r7l),var(--r7d));
-    --m3c-outline: light-dark(var(--r8l),var(--r8d));
-    --m3c-outline-variant: light-dark(var(--r7d),var(--r7l));
-    --m3c-inverse-surface: light-dark(var(--ral),var(--r5l));
-    --m3c-inverse-on-surface: light-dark(var(--rbl),var(--ral));
-    --m3c-primary: light-dark(var(--rcl),var(--rcd));
-    --m3c-on-primary: light-dark(#ffffff,var(--rdd));
-    --m3c-primary-container: light-dark(var(--rel),var(--red));
-    --m3c-on-primary-container: light-dark(var(--red),var(--rel));
-    --m3c-inverse-primary: light-dark(var(--rcd),var(--rcl));
-    --m3c-secondary: light-dark(var(--rhl),var(--rhd));
-    --m3c-on-secondary: light-dark(#ffffff,var(--rid));
-    --m3c-secondary-container: light-dark(var(--rjl),var(--rjd));
-    --m3c-on-secondary-container: light-dark(var(--rjd),var(--rjl));
-    --m3c-tertiary: light-dark(var(--rll),var(--rld));
-    --m3c-on-tertiary: light-dark(#ffffff,var(--rmd));
-    --m3c-tertiary-container: light-dark(var(--rnl),var(--rnd));
-    --m3c-on-tertiary-container: light-dark(var(--rnd),var(--rnl));
+    --m3c-surface: light-dark(var(--r0),var(--r1));
+    --m3c-surface-container-lowest: light-dark(#ffffff,var(--r2));
+    --m3c-surface-container-low: light-dark(var(--r3),var(--r4));
+    --m3c-surface-container: light-dark(var(--r5),var(--r6));
+    --m3c-surface-container-high: light-dark(var(--r7),var(--r8));
+    --m3c-surface-container-highest: light-dark(var(--r9),var(--ra));
+    --m3c-on-surface: light-dark(var(--r4),var(--r9));
+    --m3c-on-surface-variant: light-dark(var(--rb),var(--rc));
+    --m3c-outline: light-dark(var(--rd),var(--re));
+    --m3c-outline-variant: light-dark(var(--rc),var(--rb));
+    --m3c-inverse-surface: light-dark(var(--rf),var(--r9));
+    --m3c-inverse-on-surface: light-dark(var(--rg),var(--rf));
+    --m3c-primary: light-dark(var(--rh),var(--ri));
+    --m3c-on-primary: light-dark(#ffffff,var(--rj));
+    --m3c-primary-container: light-dark(var(--rk),var(--rl));
+    --m3c-on-primary-container: light-dark(var(--rl),var(--rk));
+    --m3c-inverse-primary: light-dark(var(--ri),var(--rh));
+    --m3c-secondary: light-dark(var(--rm),var(--rn));
+    --m3c-on-secondary: light-dark(#ffffff,var(--ro));
+    --m3c-secondary-container: light-dark(var(--rp),var(--rq));
+    --m3c-on-secondary-container: light-dark(var(--rq),var(--rp));
+    --m3c-tertiary: light-dark(var(--rr),var(--rs));
+    --m3c-on-tertiary: light-dark(#ffffff,var(--rt));
+    --m3c-tertiary-container: light-dark(var(--ru),var(--rv));
+    --m3c-on-tertiary-container: light-dark(var(--rv),var(--ru));
     --m3c-error: light-dark(#ba1a1a,#ffb4ab);
     --m3c-on-error: light-dark(#ffffff,#690005);
     --m3c-error-container: light-dark(#ffdad6,#93000a);
     --m3c-on-error-container: light-dark(#93000a,#ffdad6);
     --m3c-shadow: #000000;
     --m3c-scrim: #000000;
-    --m3c-on-on-primary: light-dark(var(--rvl),var(--rvd));
-    --m3c-primary-container-subtle: light-dark(var(--rwl),var(--rwd));
-    --m3c-on-primary-container-subtle: light-dark(var(--rxl),var(--rxd));
-    --m3c-secondary-container-subtle: light-dark(var(--ryl),var(--ryd));
-    --m3c-on-secondary-container-subtle: light-dark(var(--rzl),var(--rzd));
-    --m3c-tertiary-container-subtle: light-dark(var(--r10l),var(--r10d));
-    --m3c-on-tertiary-container-subtle: light-dark(var(--r11l),var(--r11d));
+    --m3c-on-on-primary: light-dark(var(--rw),var(--rx));
+    --m3c-primary-container-subtle: light-dark(var(--ry),var(--rz));
+    --m3c-on-primary-container-subtle: light-dark(var(--r10),var(--r11));
+    --m3c-secondary-container-subtle: light-dark(var(--r12),var(--r13));
+    --m3c-on-secondary-container-subtle: light-dark(var(--r14),var(--r15));
+    --m3c-tertiary-container-subtle: light-dark(var(--r16),var(--r17));
+    --m3c-on-tertiary-container-subtle: light-dark(var(--r18),var(--r19));
     --m3c-error-container-subtle: light-dark(#ffcfc9,#790006);
     --m3c-on-error-container-subtle: light-dark(#9e000b,#ffa49a);
   }
@@ -123,50 +123,50 @@
   --htl:oklab(from oklab(from oklch(from var(--u) l c calc(h + 60.9)) l calc((a - b*var(--z4))*var(--z0)) calc((b + a*var(--z4))*var(--z0))) calc(b*(b*(.064*b + a*(.056 - .037*b - .093*b*b) - .01) - .03*a - .037) - .044*a + .9122) a b / 1);
   --hnl:oklab(from oklab(from var(--u) l calc((a - b*var(--z8))*var(--z3)) calc((b + a*var(--z8))*var(--z3))) calc(b*(b*b*(.054*a + b*(.04*b*b - .022*a - .07*b - .033) + .1) - .04*a - .0336) - .018*a + .9655) a b / 1);
   --hvl:oklab(from oklab(from var(--u) l calc((a - b*var(--z6))*var(--z1)) calc((b + a*var(--z6))*var(--z1))) calc(.96 - .022*(a + a*b)) a b / 1);
-  --r0l:oklch(from var(--hnl) .983 .01 h);
-  --r0d:oklch(from var(--hnl) .188 .013 h);
-  --r1d:oklch(from var(--hnl) .164 .013 h);
-  --r2l:oklab(from var(--hnl) .966 calc(var(--zc)*a) calc(var(--zc)*b));
-  --r2d:oklch(from var(--hnl) .225 .013 h);
-  --r3l:oklab(from var(--hnl) .949 calc(var(--zc)*a) calc(var(--zc)*b));
-  --r3d:oklch(from var(--hnl) .242 .013 h);
-  --r4l:oklch(from var(--hnl) .932 .014 h);
-  --r4d:oklch(from var(--hnl) .285 .013 h);
-  --r5l:oklab(from var(--hnl) .914 calc(.0046*(a + b + 3)*a) calc(.0046*(a + b + 3)*b));
-  --r5d:oklch(from var(--hnl) .328 .013 h);
-  --r7l:oklch(from var(--hvl) .397 .018 h);
-  --r7d:oklab(from var(--hvl) .828 calc(.006*(a + b + 3)*a) calc(.006*(a + b + 3)*b));
-  --r8l:oklab(from var(--hvl) .57 calc((.005*(a + b) + .018)*a) calc((.005*(a + b) + .018)*b));
-  --r8d:oklab(from var(--hvl) .656 calc(.0045*(a + b + 4)*a) calc(.0045*(a + b + 4)*b));
-  --ral:oklch(from var(--hnl) .31 .013 h);
-  --rbl:oklch(from var(--hnl) .958 .014 h);
-  --rcl:oklab(from var(--hpl) calc(.012*a + .484) calc(.09*a) calc(.09*b));
-  --rcd:oklab(from var(--hpl) calc(.012*a + .829) calc(.12*max(b,.75)*a) calc(.12*max(b,.75)*b));
-  --rdd:oklab(from var(--hpl) calc(.01*a + .312) calc(var(--za)*a) calc(var(--za)*b));
-  --rel:oklab(from var(--hpl) calc(.008*a + .913) calc(.145*l*l*l*l*max(b,l*l)*a) calc(.145*l*l*l*l*max(b,l*l)*b));
-  --red:oklab(from var(--hpl) calc(.01*a + .398) calc((.01*a + .086)*a) calc((.01*a + .086)*b));
-  --rhl:oklab(from var(--hsl) calc(.005*a + .483) calc((.006*(a + b) + .038)*a) calc((.006*(a + b) + .038)*b));
-  --rhd:oklab(from var(--hsl) calc(.005*a + .828) calc(var(--zf)*a) calc(var(--zf)*b));
-  --rid:oklab(from var(--hsl) calc(.005*a + .311) calc(.038*a) calc(.038*b));
-  --rjl:oklab(from var(--hsl) calc(.005*a + .914) calc(.0113*l*l*(a + b + 4)*a) calc(.0113*l*l*(a + b + 4)*b));
-  --rjd:oklab(from var(--hsl) calc(.005*a + .397) calc(var(--ze)*a) calc(var(--ze)*b));
-  --rll:oklab(from var(--htl) calc(.007*a + .483) calc((.006*(a + b) + .059)*a) calc((.006*(a + b) + .059)*b));
-  --rld:oklab(from var(--htl) calc(.008*a + .828) calc((.01*(a + b) + .062)*a) calc((.01*(a + b) + .062)*b));
-  --rmd:oklab(from var(--htl) calc(.007*a + .311) calc(.057*a) calc(.057*b));
-  --rnl:oklab(from var(--htl) calc(.007*a + .914) calc(.08*l*max(b,.7)*a) calc(.08*l*max(b,.7)*b));
-  --rnd:oklab(from var(--htl) calc(.007*a + .397) calc(var(--zd)*a) calc(var(--zd)*b));
-  --rvl:oklab(from var(--hpl) calc(.012*a + .498) calc(.091*a) calc(.091*b));
-  --rvd:oklab(from var(--hpl) calc(.012*a + .759) calc((.01*(a + b) + .095)*a) calc((.01*(a + b) + .095)*b));
-  --rwl:oklab(from var(--hpl) calc(.01*a + .888) calc(l*l*l*max(.15*b,.113)*a) calc(l*l*l*max(.15*b,.113)*b));
-  --rwd:oklab(from var(--hpl) calc(.01*a + .347) calc(.08*a) calc(.08*b));
-  --rxl:oklab(from var(--hpl) calc(.011*a + .42) calc((.008*a + .087)*a) calc((.008*a + .087)*b));
-  --rxd:oklab(from var(--hpl) calc(.012*a + .796) calc((.01*(a + b) + .096)*a) calc((.01*(a + b) + .096)*b));
-  --ryl:oklab(from var(--hsl) calc(.005*a + .888) calc((.008*(a + b) + .04)*a) calc((.008*(a + b) + .04)*b));
-  --ryd:oklab(from var(--hsl) calc(.005*a + .345) calc(.038*a) calc(.038*b));
-  --rzl:oklab(from var(--hsl) calc(l - .59*l*l) calc(var(--ze)*a) calc(var(--ze)*b));
-  --rzd:oklab(from var(--hsl) calc(.005*a + .796) calc(var(--zf)*a) calc(var(--zf)*b));
-  --r10l:oklab(from var(--htl) calc(.007*a + .888) calc(max(.08*b,.056)*a) calc(max(.08*b,.056)*b));
-  --r10d:oklab(from var(--htl) calc(.007*a + .345) calc(.058*a) calc(.058*b));
-  --r11l:oklab(from var(--htl) calc(.51 - .1*l) calc(var(--zd)*a) calc(var(--zd)*b));
-  --r11d:oklab(from var(--htl) calc(.008*a + .796) calc(.0103*(a + b + 6)*a) calc(.0103*(a + b + 6)*b))
+  --r0:oklch(from var(--hnl) .983 .01 h);
+  --r1:oklch(from var(--hnl) .188 .013 h);
+  --r2:oklch(from var(--hnl) .164 .013 h);
+  --r3:oklab(from var(--hnl) .966 calc(var(--zc)*a) calc(var(--zc)*b));
+  --r4:oklch(from var(--hnl) .225 .013 h);
+  --r5:oklab(from var(--hnl) .949 calc(var(--zc)*a) calc(var(--zc)*b));
+  --r6:oklch(from var(--hnl) .242 .013 h);
+  --r7:oklch(from var(--hnl) .932 .014 h);
+  --r8:oklch(from var(--hnl) .285 .013 h);
+  --r9:oklab(from var(--hnl) .914 calc(.0046*(a + b + 3)*a) calc(.0046*(a + b + 3)*b));
+  --ra:oklch(from var(--hnl) .328 .013 h);
+  --rb:oklch(from var(--hvl) .397 .018 h);
+  --rc:oklab(from var(--hvl) .828 calc(.006*(a + b + 3)*a) calc(.006*(a + b + 3)*b));
+  --rd:oklab(from var(--hvl) .57 calc((.005*(a + b) + .018)*a) calc((.005*(a + b) + .018)*b));
+  --re:oklab(from var(--hvl) .656 calc(.0045*(a + b + 4)*a) calc(.0045*(a + b + 4)*b));
+  --rf:oklch(from var(--hnl) .31 .013 h);
+  --rg:oklch(from var(--hnl) .958 .014 h);
+  --rh:oklab(from var(--hpl) calc(.012*a + .484) calc(.09*a) calc(.09*b));
+  --ri:oklab(from var(--hpl) calc(.012*a + .829) calc(.12*max(b,.75)*a) calc(.12*max(b,.75)*b));
+  --rj:oklab(from var(--hpl) calc(.01*a + .312) calc(var(--za)*a) calc(var(--za)*b));
+  --rk:oklab(from var(--hpl) calc(.008*a + .913) calc(.145*l*l*l*l*max(b,l*l)*a) calc(.145*l*l*l*l*max(b,l*l)*b));
+  --rl:oklab(from var(--hpl) calc(.01*a + .398) calc((.01*a + .086)*a) calc((.01*a + .086)*b));
+  --rm:oklab(from var(--hsl) calc(.005*a + .483) calc((.006*(a + b) + .038)*a) calc((.006*(a + b) + .038)*b));
+  --rn:oklab(from var(--hsl) calc(.005*a + .828) calc(var(--zf)*a) calc(var(--zf)*b));
+  --ro:oklab(from var(--hsl) calc(.005*a + .311) calc(.038*a) calc(.038*b));
+  --rp:oklab(from var(--hsl) calc(.005*a + .914) calc(.0113*l*l*(a + b + 4)*a) calc(.0113*l*l*(a + b + 4)*b));
+  --rq:oklab(from var(--hsl) calc(.005*a + .397) calc(var(--ze)*a) calc(var(--ze)*b));
+  --rr:oklab(from var(--htl) calc(.007*a + .483) calc((.006*(a + b) + .059)*a) calc((.006*(a + b) + .059)*b));
+  --rs:oklab(from var(--htl) calc(.008*a + .828) calc((.01*(a + b) + .062)*a) calc((.01*(a + b) + .062)*b));
+  --rt:oklab(from var(--htl) calc(.007*a + .311) calc(.057*a) calc(.057*b));
+  --ru:oklab(from var(--htl) calc(.007*a + .914) calc(.08*l*max(b,.7)*a) calc(.08*l*max(b,.7)*b));
+  --rv:oklab(from var(--htl) calc(.007*a + .397) calc(var(--zd)*a) calc(var(--zd)*b));
+  --rw:oklab(from var(--hpl) calc(.012*a + .498) calc(.091*a) calc(.091*b));
+  --rx:oklab(from var(--hpl) calc(.012*a + .759) calc((.01*(a + b) + .095)*a) calc((.01*(a + b) + .095)*b));
+  --ry:oklab(from var(--hpl) calc(.01*a + .888) calc(l*l*l*max(.15*b,.113)*a) calc(l*l*l*max(.15*b,.113)*b));
+  --rz:oklab(from var(--hpl) calc(.01*a + .347) calc(.08*a) calc(.08*b));
+  --r10:oklab(from var(--hpl) calc(.011*a + .42) calc((.008*a + .087)*a) calc((.008*a + .087)*b));
+  --r11:oklab(from var(--hpl) calc(.012*a + .796) calc((.01*(a + b) + .096)*a) calc((.01*(a + b) + .096)*b));
+  --r12:oklab(from var(--hsl) calc(.005*a + .888) calc((.008*(a + b) + .04)*a) calc((.008*(a + b) + .04)*b));
+  --r13:oklab(from var(--hsl) calc(.005*a + .345) calc(.038*a) calc(.038*b));
+  --r14:oklab(from var(--hsl) calc(l - .59*l*l) calc(var(--ze)*a) calc(var(--ze)*b));
+  --r15:oklab(from var(--hsl) calc(.005*a + .796) calc(var(--zf)*a) calc(var(--zf)*b));
+  --r16:oklab(from var(--htl) calc(.007*a + .888) calc(max(.08*b,.056)*a) calc(max(.08*b,.056)*b));
+  --r17:oklab(from var(--htl) calc(.007*a + .345) calc(.058*a) calc(.058*b));
+  --r18:oklab(from var(--htl) calc(.51 - .1*l) calc(var(--zd)*a) calc(var(--zd)*b));
+  --r19:oklab(from var(--htl) calc(.008*a + .796) calc(.0103*(a + b + 6)*a) calc(.0103*(a + b + 6)*b))
 }

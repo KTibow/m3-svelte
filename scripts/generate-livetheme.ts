@@ -853,7 +853,7 @@ const byRole: Record<string, any> = {};
 for (const e of entries) (byRole[e.role] ??= {})[e.mode] = e;
 const backing: string[] = [];
 const backingByExpr = new Map<string, string>();
-const aliases = Object.entries(byRole).map(([rn, m]: [string, any], i) => {
+const aliases = Object.entries(byRole).map(([rn, m]: [string, any]) => {
   const one = (e: any) => {
     if (e.literal) return e.literal;
     const from = `var(${paletteName.get(e.key)})`;
@@ -874,18 +874,20 @@ const aliases = Object.entries(byRole).map(([rn, m]: [string, any], i) => {
   const l = one(m.light),
     d = one(m.dark);
   // Literals have nothing to compute, so only fitted colours get a registered backing.
-  const back = (e: any, expr: string, suffix: string) => {
+  const back = (e: any, expr: string) => {
     if (e.literal) return expr;
     // on-on-primary is primary again in some variants; one registered colour will do
     const same = backingByExpr.get(expr);
     if (same) return `var(${same})`;
-    const name = `--r${i.toString(36)}${suffix}`;
+    // named in order of first use, not by role: a deduped colour serves several roles
+    // and modes, and a role-and-mode name would then mislead
+    const name = `--r${backing.length.toString(36)}`;
     backingByExpr.set(expr, name);
     backing.push(`${name}:${expr}`);
     return `var(${name})`;
   };
-  if (l === d) return `--m3c-${rn}: ${back(m.light, l, "")}`;
-  return `--m3c-${rn}: light-dark(${back(m.light, l, "l")},${back(m.dark, d, "d")})`;
+  if (l === d) return `--m3c-${rn}: ${back(m.light, l)}`;
+  return `--m3c-${rn}: light-dark(${back(m.light, l)},${back(m.dark, d)})`;
 });
 
 // Unregistered, a custom property substitutes as tokens, so every var(--m3c-*) would
