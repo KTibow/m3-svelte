@@ -6,7 +6,6 @@
 @property --hvl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hpd{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hsd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --htd{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hnd{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hvd{syntax:"<color>";inherits:true;initial-value:#000}
 @property --r0l{syntax:"<color>";inherits:true;initial-value:#000}
@@ -53,7 +52,6 @@
 @property --rmd{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rnl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rnd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --rol{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rod{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rvl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --rvd{syntax:"<color>";inherits:true;initial-value:#000}
@@ -101,7 +99,7 @@
     --m3c-tertiary: light-dark(var(--rll),var(--rld));
     --m3c-on-tertiary: light-dark(#ffffff,var(--rmd));
     --m3c-tertiary-container: light-dark(var(--rnl),var(--rnd));
-    --m3c-on-tertiary-container: light-dark(var(--rol),var(--rod));
+    --m3c-on-tertiary-container: light-dark(var(--rnd),var(--rod));
     --m3c-error: light-dark(#ba1a1a,#ffb4ab);
     --m3c-on-error: light-dark(#ffffff,#690005);
     --m3c-error-container: light-dark(#ffdad6,#93000a);
@@ -120,98 +118,96 @@
   }
 }
 :root, .m3-theme {
-  --z0: (1 - .5*var(--z2)*var(--z2));
-  --z1: (1 - .5*var(--z3)*var(--z3));
-  --z2: ((7.9*b*b*b + 15.8*b*b*b*b + 5.2*a + 8.1*a*b + 2.5*a*b*b + 23.7*a*b*b*b*b*b + 8.6*alpha*a + 3.4*l*b - 11.8*b - 3.7*b*b - 4.7*b*b*b*b*b - 7.2*b*b*b*b*b*b - 24.2*a*b*b*b - 5.1*a*b*b*b*b - 39.6*alpha*b - 3.5*l - 1.6*l*a)*.01745);
-  --z3: ((b*b*b*b*b + 5.7*a*b + 1.3*a*b*b + 4.2*alpha + 43.4*alpha*a + 2*l*b - 3.2*b*b*b - 1.3*b*b*b*b - .8*b*b*b*b*b*b - 1.6*a*b*b*b*b - 2.1*a*b*b*b*b*b - 14.2*alpha*b - 5.2*l*a)*.01745);
-  --z4: (1 - .5*var(--zb)*var(--zb));
-  --z5: (1 - .5*var(--zc)*var(--zc));
-  --z6: (1 - .5*var(--zd)*var(--zd));
-  --z7: (1 - .5*var(--ze)*var(--ze));
-  --z8: (1 - .5*var(--zf)*var(--zf));
-  --z9: (1 - .5*var(--zg)*var(--zg));
-  --za: (1 - .5*var(--zh)*var(--zh));
-  --zb: ((a*(alpha - 2*a) + (-3.4 - 43*alpha)*b + (2*a + b)*b + 3.4*a)*.01745);
-  --zc: (((2*a + l*(b - a) + (-3.5 + b)*b - l)*(1.5 + 11.3*alpha - a))*.01745);
-  --zd: ((-1 + a + (a + max(a,a) - 44.6*alpha)*min(b,.4))*.01745);
-  --ze: ((-.4 + 12*((2*a + b)*b + a - 3*b)*(-.1 + alpha))*.01745);
-  --zf: ((-1.2 + a + b + (2*a + 2*b - 41.7*alpha)*b)*.01745);
-  --zg: (((2 - a - b)*(2*b*(-9.2 + a)*alpha + 2*b))*.01745);
-  --zh: (((5 - 2*a - b)*(a - b*(1.4 + 8.1*alpha)))*.01745);
-  --zi: (.08 + .01*(a - b*a)*abs((b + l - a)*(b + a)));
-  --zj: (.06 + .03*(max(a,b) - b*b*b));
+  --z0: (1 - .5*var(--z8)*var(--z8));
+  --z1: (1 - .5*var(--za)*var(--za));
+  --z2: (1 - .5*var(--zb)*var(--zb));
+  --z3: (1 - .5*var(--zc)*var(--zc));
+  --z4: (1 - .5*var(--zd)*var(--zd));
+  --z5: (1 - .5*var(--ze)*var(--ze));
+  --z6: (1 - .5*var(--zf)*var(--zf));
+  --z7: (1 - .5*var(--zg)*var(--zg));
+  --z8: .017*(alpha*(48*a + 3) + b*(b*(b*(b*(b - b*b - a - 3*a*b - 1) - 2) + a) + 6*a - 13*alpha) - 6*l*a);
+  --z9: (1 - .5*var(--zh)*var(--zh));
+  --za: (.03*(a*(alpha - 1.2*a + 2) + b*(2*a - 27*alpha + b - 2)) + .0256);
+  --zb: (.016*(8*alpha*(b + a - 5)*b + min(b,2.4*a)) + .0184);
+  --zc: (.019*(5 - 2*a - b)*(a - b*(8*alpha + 1.1)) + .0317);
+  --zd: .17*((max(a + b,4*alpha) - l)*b - b)*(6*alpha - l);
+  --ze: (.019*(18*alpha - b - 2*a + 3)*(a - 2*b) + .0317);
+  --zf: (.016*(a - 2*b)*(22*alpha - 2*a - b + 2) + .0256);
+  --zg: (.017*(2*min(a,b) - min(52*b,24)*alpha) + .0184);
+  --zh: .037*(a + b - 2)*(alpha*(10*b + 1) - b);
+  --zi: (.02*b + .095*l + .02*l*a - .035*b*b*b);
+  --zj: (.027*(max(a,b) - b*b*b) + .065);
   --zk: max(hypot(a,b),.00001);
-  --zl: (a)*.01745;
-  --zm: (b)*.01745;
-  --u:oklab(from var(--m3v-source) l calc(a/var(--zk)) calc(b/var(--zk)) / calc(var(--zk)));
-  --hpl:oklab(from oklab(from var(--u) l calc((a - b*var(--zg))*var(--z9)) calc((b + a*var(--zg))*var(--z9))) calc(.88 + .12*b*b*b + .1*a*b*b - .04*b - .02*b*b - .04*b*b*b*b*b - .06*a - .04*a*b - .05*a*b*b*b - .12*a*b*b*b*b) a b);
-  --hsl:oklab(from oklab(from oklab(from var(--u) l calc(.9998*a - .0184*b) calc(.0184*a + .9998*b)) l calc((a - b*var(--zd))*var(--z6)) calc((b + a*var(--zd))*var(--z6))) calc(.93 - .04*b*(-.3 + a + a*a) - .03*a) a b);
-  --htl:oklab(from oklab(from oklab(from var(--u) l calc(.4862*a - .8739*b) calc(.8739*a + .4862*b)) l calc((a - b*var(--z3))*var(--z1)) calc((b + a*var(--z3))*var(--z1))) calc(.91 + .1*b*b*b + .06*a*b*b - .04*b - .01*b*b - .04*b*b*b*b*b - .045*a - .03*a*b - .069*a*b*b*b - .09*a*b*b*b*b) a b);
-  --hnl:oklab(from oklab(from oklab(from var(--u) l calc(.9995*a - .0317*b) calc(.0317*a + .9995*b)) l calc((a - b*var(--z2))*var(--z0)) calc((b + a*var(--z2))*var(--z0))) calc(.964 - .02*(a - a*(-.7 - a)*b*a)) a b);
-  --hvl:oklab(from oklab(from oklab(from var(--u) l calc(.9997*a - .0256*b) calc(.0256*a + .9997*b)) l calc((a - b*var(--zb))*var(--z4)) calc((b + a*var(--zb))*var(--z4))) calc(.96 - .02*(a*b + a)) a b);
-  --hpd:oklab(from oklab(from var(--u) l calc((a - b*var(--ze))*var(--z7)) calc((b + a*var(--ze))*var(--z7))) calc(.88 + .12*b*b*b + .1*a*b*b - .04*b - .02*b*b - .04*b*b*b*b*b - .06*a - .04*a*b - .05*a*b*b*b - .12*a*b*b*b*b) a b);
-  --hsd:oklab(from oklab(from oklab(from var(--u) l calc(.9998*a - .0184*b) calc(.0184*a + .9998*b)) l calc((a - b*var(--zf))*var(--z8)) calc((b + a*var(--zf))*var(--z8))) calc(.93 - .03*(a - (.4 - a - a*a)*b)) a b);
-  --htd:oklab(from oklab(from oklab(from var(--u) l calc(.4862*a - .8739*b) calc(.8739*a + .4862*b)) l calc((a - b*var(--z3))*var(--z1)) calc((b + a*var(--z3))*var(--z1))) calc(.91 + .1*b*b*b + .06*a*b*b - .04*b - .01*b*b - .04*b*b*b*b*b - .045*a - .03*a*b - .069*a*b*b*b - .09*a*b*b*b*b) a b);
-  --hnd:oklab(from oklab(from oklab(from var(--u) l calc(.9995*a - .0317*b) calc(.0317*a + .9995*b)) l calc((a - b*var(--zh))*var(--za)) calc((b + a*var(--zh))*var(--za))) calc(.964 - .02*(a + b*a*(a + a*a))) a b);
-  --hvd:oklab(from oklab(from oklab(from var(--u) l calc(.9997*a - .0256*b) calc(.0256*a + .9997*b)) l calc((a - b*var(--zc))*var(--z5)) calc((b + a*var(--zc))*var(--z5))) calc(.96 - .02*(a + b*a)) a b);
-  --r0l:oklab(from var(--hnl) calc(.98) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --r0d:oklab(from var(--hnd) calc(.19) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r1d:oklab(from var(--hnd) calc(.16) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r2l:oklab(from var(--hnl) calc(.97) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --r2d:oklab(from var(--hnd) calc(.22) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r3l:oklab(from var(--hnl) calc(.95) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --r3d:oklab(from var(--hnd) calc(.24) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r4l:oklab(from var(--hnl) calc(.93) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --r4d:oklab(from var(--hnd) calc(.28) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r5l:oklab(from var(--hnl) calc(.91) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --r5d:oklab(from var(--hnd) calc(.33) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r6l:oklab(from var(--hnl) calc(.22) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --r6d:oklab(from var(--hnd) calc(.91) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --r7l:oklab(from var(--hvl) calc(.4) calc((.02)*(a - b*var(--zm))) calc((.02)*(b + a*var(--zm))) / 1);
-  --r7d:oklab(from var(--hvd) calc(.83) calc((.02)*(a - b*var(--zl))) calc((.02)*(b + a*var(--zl))) / 1);
-  --r8l:oklab(from var(--hvl) calc(.57) calc((.02)*(a - b*var(--zm))) calc((.02)*(b + a*var(--zm))) / 1);
-  --r8d:oklab(from var(--hvd) calc(.66) calc((.02)*(a - b*var(--zl))) calc((.02)*(b + a*var(--zl))) / 1);
-  --r9l:oklab(from var(--hvl) calc(.83) calc((.02)*(a - b*var(--zl))) calc((.02)*(b + a*var(--zl))) / 1);
-  --r9d:oklab(from var(--hvd) calc(.4) calc((.02)*(a - b*var(--zm))) calc((.02)*(b + a*var(--zm))) / 1);
-  --ral:oklab(from var(--hnl) calc(.31) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --rad:oklab(from var(--hnd) calc(.91) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --rbl:oklab(from var(--hnl) calc(.96) calc((.01)*(a - b*var(--zl))) calc((.01)*(b + a*var(--zl))) / 1);
-  --rbd:oklab(from var(--hnd) calc(.31) calc((.01)*(a - b*var(--zm))) calc((.01)*(b + a*var(--zm))) / 1);
-  --rcl:oklab(from var(--hpl) calc(.48) calc((.09)*(a - b*var(--zm))) calc((.09)*(b + a*var(--zm))) / 1);
-  --rcd:oklab(from var(--hpd) calc(.83 + .01*a) calc((max(.12*b,.09))*(a - b*var(--zl))) calc((max(.12*b,.09))*(b + a*var(--zl))) / 1);
-  --rdd:oklab(from var(--hpd) calc(.31) calc(var(--zj)*(a - b*var(--zm))) calc(var(--zj)*(b + a*var(--zm))) / 1);
-  --rel:oklab(from var(--hpl) calc(.91) calc((l*(.42 + 0*b) - .3)*(a - b*var(--zl))) calc((l*(.42 + 0*b) - .3)*(b + a*var(--zl))) / 1);
-  --red:oklab(from var(--hpd) calc(.4 + .01*a) calc((.008*(10 + a))*(a - b*var(--zm))) calc((.008*(10 + a))*(b + a*var(--zm))) / 1);
-  --rfl:oklab(from var(--hpl) calc(.4 + .01*a) calc((.09)*(a - b*var(--zm))) calc((.09)*(b + a*var(--zm))) / 1);
-  --rfd:oklab(from var(--hpd) calc(.91) calc((.14*l*l*l*l*max(b,l*l))*(a - b*var(--zl))) calc((.14*l*l*l*l*max(b,l*l))*(b + a*var(--zl))) / 1);
-  --rgl:oklab(from var(--hpl) calc(min(.84,1.82 + sign(a))) calc((.12*max(.8,b))*(a - b*var(--zl))) calc((.12*max(.8,b))*(b + a*var(--zl))) / 1);
-  --rgd:oklab(from var(--hpd) calc(.48) calc((.09)*(a - b*var(--zm))) calc((.09)*(b + a*var(--zm))) / 1);
-  --rhl:oklab(from var(--hsl) calc(.48) calc((.04)*(a - b*var(--zm))) calc((.04)*(b + a*var(--zm))) / 1);
-  --rhd:oklab(from var(--hsd) calc(.83) calc((.04)*(a - b*var(--zl))) calc((.04)*(b + a*var(--zl))) / 1);
-  --rid:oklab(from var(--hsd) calc(.31) calc((.04)*(a - b*var(--zm))) calc((.04)*(b + a*var(--zm))) / 1);
-  --rjl:oklab(from var(--hsl) calc(.91) calc((.04)*(a - b*var(--zl))) calc((.04)*(b + a*var(--zl))) / 1);
-  --rjd:oklab(from var(--hsd) calc(.4) calc((.04)*(a - b*var(--zm))) calc((.04)*(b + a*var(--zm))) / 1);
-  --rkl:oklab(from var(--hsl) calc(.4) calc((.04)*(a - b*var(--zm))) calc((.04)*(b + a*var(--zm))) / 1);
-  --rkd:oklab(from var(--hsd) calc(.91) calc((.04)*(a - b*var(--zl))) calc((.04)*(b + a*var(--zl))) / 1);
-  --rll:oklab(from var(--htl) calc(.48) calc((.06)*(a - b*var(--zm))) calc((.06)*(b + a*var(--zm))) / 1);
-  --rld:oklab(from var(--htd) calc(.83) calc((.06 + .01*(a + b))*(a - b*var(--zl))) calc((.06 + .01*(a + b))*(b + a*var(--zl))) / 1);
-  --rmd:oklab(from var(--htd) calc(.31) calc((.06)*(a - b*var(--zm))) calc((.06)*(b + a*var(--zm))) / 1);
-  --rnl:oklab(from var(--htl) calc(.91) calc((.08*max(b,.7)*l)*(a - b*var(--zl))) calc((.08*max(b,.7)*l)*(b + a*var(--zl))) / 1);
-  --rnd:oklab(from var(--htd) calc(.4) calc((.06)*(a - b*var(--zm))) calc((.06)*(b + a*var(--zm))) / 1);
-  --rol:oklab(from var(--htl) calc(.4) calc((.06)*(a - b*var(--zm))) calc((.06)*(b + a*var(--zm))) / 1);
-  --rod:oklab(from var(--htd) calc(.91) calc((.07*max(b,l*l*l))*(a - b*var(--zl))) calc((.07*max(b,l*l*l))*(b + a*var(--zl))) / 1);
-  --rvl:oklab(from var(--hpl) calc(.5 + .01*a) calc((.09)*(a - b*var(--zm))) calc((.09)*(b + a*var(--zm))) / 1);
-  --rvd:oklab(from var(--hpd) calc(.76 + .01*a) calc((.1 + .01*(a + b))*(a - b*var(--zl))) calc((.1 + .01*(a + b))*(b + a*var(--zl))) / 1);
-  --rwl:oklab(from var(--hpl) calc(.89) calc((l*l*max(.1,.15*b)*l)*(a - b*var(--zl))) calc((l*l*max(.1,.15*b)*l)*(b + a*var(--zl))) / 1);
-  --rwd:oklab(from var(--hpd) calc(.35) calc(var(--zi)*(a - b*var(--zm))) calc(var(--zi)*(b + a*var(--zm))) / 1);
-  --rxl:oklab(from var(--hpl) calc(.42 + .01*a) calc((.09)*(a - b*var(--zm))) calc((.09)*(b + a*var(--zm))) / 1);
-  --rxd:oklab(from var(--hpd) calc(.8 + .01*a) calc((.1 + .01*(b + a))*(a - b*var(--zl))) calc((.1 + .01*(b + a))*(b + a*var(--zl))) / 1);
-  --ryl:oklab(from var(--hsl) calc(.89) calc((.04)*(a - b*var(--zl))) calc((.04)*(b + a*var(--zl))) / 1);
-  --ryd:oklab(from var(--hsd) calc(.35) calc((.04)*(a - b*var(--zm))) calc((.04)*(b + a*var(--zm))) / 1);
-  --rzl:oklab(from var(--hsl) calc(.42) calc((.04)*(a - b*var(--zm))) calc((.04)*(b + a*var(--zm))) / 1);
-  --rzd:oklab(from var(--hsd) calc(.8) calc((.01*(4 + b))*(a - b*var(--zl))) calc((.01*(4 + b))*(b + a*var(--zl))) / 1);
-  --r10l:oklab(from var(--htl) calc(.89) calc((max(.06,0*b))*(a - b*var(--zl))) calc((max(.06,0*b))*(b + a*var(--zl))) / 1);
-  --r10d:oklab(from var(--htd) calc(.35) calc((.06)*(a - b*var(--zm))) calc((.06)*(b + a*var(--zm))) / 1);
-  --r11l:oklab(from var(--htl) calc(.42) calc((.06)*(a - b*var(--zm))) calc((.06)*(b + a*var(--zm))) / 1);
-  --r11d:oklab(from var(--htd) calc(.8) calc((.01*(6 + a + b))*(a - b*var(--zl))) calc((.01*(6 + a + b))*(b + a*var(--zl))) / 1)
+  --zl: .0053*(b + a + 7);
+  --zm: .008*(a + b + 5);
+  --u:oklab(from var(--m3v-source) l calc(a/var(--zk)) calc(b/var(--zk)) / var(--zk));
+  --hpl:oklab(from oklab(from var(--u) l calc((a - b*var(--zh))*var(--z9)) calc((b + a*var(--zh))*var(--z9))) calc(b*(b*(b*(.124 - .037*b*b - .05*a - .134*a*b) + .086*a - .02) - .045*a - .0415) - .056*a + .8765) a b / 1);
+  --hsl:oklab(from oklab(from var(--u) l calc((a - b*var(--zb))*var(--z2)) calc((b + a*var(--zb))*var(--z2))) calc(.9337 - .038*b*(a + a*a - .39) - .03*a) a b / 1);
+  --htl:oklab(from oklab(from oklch(from var(--u) l c calc(h + 60.9)) l calc((a - b*var(--z8))*var(--z0)) calc((b + a*var(--z8))*var(--z0))) calc(b*(b*(b*(.063 - .037*a - .1*a*b) + .061*a - .011) - .03*a - .0365) - .044*a + .913) a b / 1);
+  --hnl:oklab(from oklab(from var(--u) l calc((a - b*var(--ze))*var(--z5)) calc((b + a*var(--ze))*var(--z5))) calc(b*(b*b*(b*(.04*b*b - .07*b - .022*a - .033) + .054*a + .1) - .04*a - .0336) - .018*a + .9655) a b / 1);
+  --hvl:oklab(from oklab(from var(--u) l calc((a - b*var(--za))*var(--z1)) calc((b + a*var(--za))*var(--z1))) calc(.96 - .022*(a*b + a)) a b / 1);
+  --hpd:oklab(from oklab(from var(--u) l calc((a - b*var(--zd))*var(--z4)) calc((b + a*var(--zd))*var(--z4))) calc(b*(b*(b*(.129 - .04*b*b - .05*a - .13*a*b) + .082*a - .021) - .045*a - .044) - .056*a + .877) a b / 1);
+  --hsd:oklab(from oklab(from var(--u) l calc((a - b*var(--zg))*var(--z7)) calc((b + a*var(--zg))*var(--z7))) calc(.9247 - .04*(b*(a + 1.25) + .75)*(a - .3)) a b / 1);
+  --hnd:oklab(from oklab(from var(--u) l calc((a - b*var(--zc))*var(--z3)) calc((b + a*var(--zc))*var(--z3))) calc(b*(b*(b*(b*(.038*b*b - .052*b - .056*a - .031) + .055*a + .0737) + .027*a) - .04*a - .025) - .021*a + .9655) a b / 1);
+  --hvd:oklab(from oklab(from var(--u) l calc((a - b*var(--zf))*var(--z6)) calc((b + a*var(--zf))*var(--z6))) calc(.96 - .022*(a + b*a)) a b / 1);
+  --r0l:oklch(from var(--hnl) .983 .01 h);
+  --r0d:oklch(from var(--hnd) .188 .013 h);
+  --r1d:oklch(from var(--hnd) .164 .013 h);
+  --r2l:oklab(from var(--hnl) .966 calc((.005*(b + a) + .013)*a) calc((.005*(b + a) + .013)*b));
+  --r2d:oklch(from var(--hnd) .225 .013 h);
+  --r3l:oklab(from var(--hnl) .949 calc((.005*(a + b) + .013)*a) calc((.005*(a + b) + .013)*b));
+  --r3d:oklch(from var(--hnd) .242 .013 h);
+  --r4l:oklch(from var(--hnl) .932 .014 h);
+  --r4d:oklch(from var(--hnd) .285 .013 h);
+  --r5l:oklch(from var(--hnl) .914 .014 h);
+  --r5d:oklch(from var(--hnd) .328 .013 h);
+  --r6l:oklch(from var(--hnl) .225 .013 h);
+  --r6d:oklab(from var(--hnd) .914 calc(.0046*(b + a + 3)*a) calc(.0046*(b + a + 3)*b));
+  --r7l:oklch(from var(--hvl) .397 .018 h);
+  --r7d:oklab(from var(--hvd) .828 calc((.006*(b + a) + .018)*a) calc((.006*(b + a) + .018)*b));
+  --r8l:oklab(from var(--hvl) .57 calc((.005*(b + a) + .017)*a) calc((.005*(b + a) + .017)*b));
+  --r8d:oklab(from var(--hvd) .656 calc(.0045*(b + a + 4)*a) calc(.0045*(b + a + 4)*b));
+  --r9l:oklab(from var(--hvl) .828 calc(.006*(b + a + 3)*a) calc(.006*(b + a + 3)*b));
+  --r9d:oklch(from var(--hvd) .397 .018 h);
+  --ral:oklch(from var(--hnl) .31 .013 h);
+  --rad:oklab(from var(--hnd) .914 calc((.0053*(b + a) + .013)*a) calc((.0053*(b + a) + .013)*b));
+  --rbl:oklch(from var(--hnl) .958 .014 h);
+  --rbd:oklch(from var(--hnd) .31 .013 h);
+  --rcl:oklab(from var(--hpl) calc(.012*a + .484) calc(.09*a) calc(.09*b));
+  --rcd:oklab(from var(--hpd) calc(.012*a + .829) calc(max(.12*b,.09)*a) calc(max(.12*b,.09)*b));
+  --rdd:oklab(from var(--hpd) calc(.01*a + .312) calc(var(--zj)*a) calc(var(--zj)*b));
+  --rel:oklab(from var(--hpl) calc(.008*a + .913) calc((l*(.01*b + .4) - .28)*a) calc((l*(.01*b + .4) - .28)*b));
+  --red:oklab(from var(--hpd) calc(.011*a + .398) calc((.01*a + .086)*a) calc((.01*a + .086)*b));
+  --rfl:oklab(from var(--hpl) calc(.011*a + .398) calc((.01*a + .086)*a) calc((.01*a + .086)*b));
+  --rfd:oklab(from var(--hpd) calc(.008*a + .913) calc(.145*l*l*l*l*max(b,l*l)*a) calc(.145*l*l*l*l*max(b,l*l)*b));
+  --rgl:oklab(from var(--hpl) calc(.012*a + .829) calc(.12*max(b,.75)*a) calc(.12*max(b,.75)*b));
+  --rgd:oklab(from var(--hpd) calc(.011*a + .484) calc(.09*a) calc(.09*b));
+  --rhl:oklab(from var(--hsl) calc(.005*a + .483) calc((.006*(b + a) + .038)*a) calc((.006*(b + a) + .038)*b));
+  --rhd:oklab(from var(--hsd) calc(.005*a + .828) calc(var(--zm)*a) calc(var(--zm)*b));
+  --rid:oklab(from var(--hsd) calc(.004*a + .31) calc(.038*a) calc(.038*b));
+  --rjl:oklab(from var(--hsl) calc(.005*a + .914) calc(.0113*l*(a + b + 4)*l*a) calc(.0113*l*(a + b + 4)*l*b));
+  --rjd:oklab(from var(--hsd) calc(.005*a + .397) calc((.005*(b + a) + .037)*a) calc((.005*(b + a) + .037)*b));
+  --rkl:oklab(from var(--hsl) calc(.005*a + .397) calc(var(--zl)*a) calc(var(--zl)*b));
+  --rkd:oklab(from var(--hsd) .915 calc((.01*b + .04)*a) calc((.01*b + .04)*b));
+  --rll:oklab(from var(--htl) calc(.008*a + .483) calc((.006*(b + a) + .059)*a) calc((.006*(b + a) + .059)*b));
+  --rld:oklab(from var(--htl) calc(.008*a + .828) calc((.01*(a + b) + .062)*a) calc((.01*(a + b) + .062)*b));
+  --rmd:oklab(from var(--htl) calc(.007*a + .311) calc(.057*a) calc(.057*b));
+  --rnl:oklab(from var(--htl) calc(.007*a + .914) calc(.08*max(b,.7)*l*a) calc(.08*max(b,.7)*l*b));
+  --rnd:oklab(from var(--htl) calc(.007*a + .397) calc((.005*(a + b) + .058)*a) calc((.005*(a + b) + .058)*b));
+  --rod:oklab(from var(--htl) calc(.007*a + .914) calc(.07*max(b,l*l*l)*a) calc(.07*max(b,l*l*l)*b));
+  --rvl:oklab(from var(--hpl) calc(.012*a + .498) calc(.091*a) calc(.091*b));
+  --rvd:oklab(from var(--hpd) calc(.012*a + .759) calc((.01*(a + b) + .095)*a) calc((.01*(a + b) + .095)*b));
+  --rwl:oklab(from var(--hpl) calc(.01*a + .888) calc(l*l*max(.15*b,.113)*l*a) calc(l*l*max(.15*b,.113)*l*b));
+  --rwd:oklab(from var(--hpd) calc(.01*a + .347) calc(var(--zi)*a) calc(var(--zi)*b));
+  --rxl:oklab(from var(--hpl) calc(.011*a + .42) calc((.008*a + .087)*a) calc((.008*a + .087)*b));
+  --rxd:oklab(from var(--hpd) calc(.012*a + .796) calc((.01*(b + a) + .096)*a) calc((.01*(b + a) + .096)*b));
+  --ryl:oklab(from var(--hsl) calc(.005*a + .888) calc((.008*(a + b) + .04)*a) calc((.008*(a + b) + .04)*b));
+  --ryd:oklab(from var(--hsd) calc(.0046*a + .345) calc(.038*a) calc(.038*b));
+  --rzl:oklab(from var(--hsl) calc(l - .59*l*l) calc(var(--zl)*a) calc(var(--zl)*b));
+  --rzd:oklab(from var(--hsd) calc(.005*a + .796) calc(var(--zm)*a) calc(var(--zm)*b));
+  --r10l:oklab(from var(--htl) calc(.007*a + .888) calc(max(.08*b,.056)*a) calc(max(.08*b,.056)*b));
+  --r10d:oklab(from var(--htl) calc(.007*a + .346) calc(.058*a) calc(.058*b));
+  --r11l:oklab(from var(--htl) calc(.52 - .11*l) calc((.005*(b + a) + .058)*a) calc((.005*(b + a) + .058)*b));
+  --r11d:oklab(from var(--htl) calc(.008*a + .796) calc(.0102*(a + b + 6)*a) calc(.0102*(a + b + 6)*b))
 }

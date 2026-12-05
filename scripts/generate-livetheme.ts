@@ -11,11 +11,15 @@
  * spelling the CI workflow takes. More than one runs a child process each.
  *
  * The search is slow and memory-hungry, so in practice CI runs it (see
- * .github/workflows/oklch-theme.yaml) and publishes the fits as an artifact. To emit
+ * .github/workflows/livetheme.yaml) and publishes the fits as an artifact. To emit
  * from a downloaded copy without re-running anything:
  *
  *   node scripts/generate-livetheme.ts <variant> \
  *     --fits ~/Downloads/livetheme-fits.json
+ *
+ * --fits can repeat, e.g. with runs searched at role_target 6, 3 and 12: the first
+ * supplies the palette layer, and every one offers candidates for each role curve.
+ * LAMBDA (default 4) is the price of accuracy in bytes; see livetheme-tune.ts.
  *
  * The dump/search/emit cycle repeats until `--dump` reports nothing left: curves
  * come in layers, and each layer has to be fitted against what CSS will really
@@ -24,8 +28,9 @@
  *
  * This file doesn't search for formulas: those come from livetheme-search.py. What is
  * left here is the part that is structure rather than curve, like MCU's piecewise hue
- * rotations, which are lookup tables rather than functions, and the final trimming of
- * each fitted formula against the same data.
+ * rotations, which are lookup tables rather than functions, and the final tuning of
+ * each fitted formula against the same data (livetheme-tune.ts). Every expression is
+ * printed through livetheme-expr.ts, which simplifies it as a tree.
  *
  * Load-bearing details, each one a bug that actually happened:
  *  - Hues are angles. Every mean, spread and comparison goes through cos/sin; plain
@@ -37,6 +42,7 @@
  *  - A relative colour inherits its origin's alpha, so the final colour resets it.
  */
 import { writeFile, readFile, mkdir } from "node:fs/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import {
   DynamicScheme,
@@ -45,6 +51,8 @@ import {
   type DynamicColor,
 } from "@ktibow/material-color-utilities-nightly";
 import { colors } from "../src/lib/etc/colors.ts";
+import { tune } from "./livetheme-tune.ts";
+import { channel, factor, tidy } from "./livetheme-expr.ts";
 
 const VARIANTS: Record<string, [Variant, "2021" | "2025"]> = {
   tonalspot2021: [Variant.TONAL_SPOT, "2021"],
@@ -361,192 +369,39 @@ type Fit = { css: string; dE: number; target: number };
 // The fits are a build output, not a source: they are produced by CI (see
 // .github/workflows/livetheme.yaml) and published as an artifact. Point --fits at a
 // downloaded copy to emit locally, e.g. --fits ~/Downloads/livetheme-fits.json.
-const fitsArg = process.argv.indexOf("--fits");
-const fitsPath =
-  fitsArg !== -1 && process.argv[fitsArg + 1]
-    ? new URL(process.argv[fitsArg + 1], `file://${process.cwd()}/`)
-    : new URL("../build/livetheme-fits.json", import.meta.url);
-const FITS: Record<string, Fit> = JSON.parse(await readFile(fitsPath, "utf8").catch(() => "{}"));
+// --fits may be given more than once, e.g. fits searched at different role targets.
+// The first one supplies the palette layer; every one of them offers role candidates,
+// which are re-tuned against the palette layer actually in use (see livetheme-tune.ts).
+const fitsPaths: URL[] = [];
+for (let i = 2; i < process.argv.length; i++)
+  if (process.argv[i] === "--fits" && process.argv[i + 1])
+    fitsPaths.push(new URL(process.argv[++i], `file://${process.cwd()}/`));
+if (!fitsPaths.length) fitsPaths.push(new URL("../build/livetheme-fits.json", import.meta.url));
+const FIT_SETS: Record<string, Fit>[] = await Promise.all(
+  fitsPaths.map(async (u) => JSON.parse(await readFile(u, "utf8").catch(() => "{}"))),
+);
+const FITS = FIT_SETS[0];
 
-// --- simplifying fits --------------------------------------------------------
-// The search stops at the first expression meeting its target, which leaves terms and
-// digits that aren't earning their bytes. Each role curve is hill-climbed here: drop
-// the weakest terms of a sum, refit what remains, then shorten every number, keeping
-// a move only while the error stays within TOLERANCE of the original fit.
-// How much worse a curve's error may get, in the fits' dE units (OKLab x 1000). Chosen
-// by sweeping it against MCU in the browsers: past this, each byte costs more accuracy.
-const TOLERANCE = 4.8;
-const NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
-const solve = (m: number[][], v: number[]) => {
-  const n = v.length;
-  const a = m.map((row, i) => [...row, v[i]]);
-  for (let c = 0; c < n; c++) {
-    let p = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
-    [a[c], a[p]] = [a[p], a[c]];
-    if (Math.abs(a[c][c]) < 1e-14) return null;
-    for (let r = c + 1; r < n; r++) {
-      const f = a[r][c] / a[c][c];
-      for (let k = c; k <= n; k++) a[r][k] -= f * a[c][k];
-    }
-  }
-  const x = new Array<number>(n).fill(0);
-  for (let c = n - 1; c >= 0; c--) {
-    let t = a[c][n];
-    for (let k = c + 1; k < n; k++) t -= a[c][k] * x[k];
-    x[c] = t / a[c][c];
-  }
-  return x;
-};
-const splitSum = (s: string) => {
-  const parts: { sign: number; text: string }[] = [];
-  let depth = 0,
-    start = 0,
-    sign = 1;
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] == "(") depth++;
-    else if (s[i] == ")") depth--;
-    else if (depth == 0 && (s.startsWith(" + ", i) || s.startsWith(" - ", i))) {
-      parts.push({ sign, text: s.slice(start, i) });
-      sign = s[i + 1] == "+" ? 1 : -1;
-      i += 2;
-      start = i + 1;
-    }
-  }
-  parts.push({ sign, text: s.slice(start) });
-  return parts;
-};
-const shortNum = (x: number, digits: number) =>
-  (+x.toFixed(digits)).toString().replace(/^0\./, ".").replace(/^-0\./, "-.");
-const joinSum = (terms: { coef: number; rest: string; digits: number }[]) => {
-  const text = (t: (typeof terms)[number], abs: boolean) => {
-    const num = shortNum(abs ? Math.abs(t.coef) : t.coef, t.digits);
-    if (!t.rest) return num;
-    if (num == "1") return t.rest;
-    return `${num == "-1" ? "-1" : num}*${t.rest}`;
-  };
-  const live = terms.filter((t) => +t.coef.toFixed(t.digits) != 0);
-  if (!live.length) return "0";
-  const ordered = [...live.filter((t) => t.coef > 0), ...live.filter((t) => t.coef < 0)];
-  return ordered
-    .map((t, i) => (i == 0 ? text(t, false) : `${t.coef < 0 ? "- " : "+ "}${text(t, true)}`))
-    .join(" ");
-};
-const simplify = (
-  css: string,
-  vars: Record<string, number[]>,
-  y: number[],
-  w: number[],
-  scale: number,
-) => {
-  const names = Object.keys(vars);
-  const columns = names.map((k) => vars[k]);
-  const run = (expr: string) => {
-    const f = evalCss(expr, names);
-    return y.map((_, i) => f(...columns.map((c) => c[i])));
-  };
-  const totalW = w.reduce((t, x) => t + x, 0);
-  const meanW = totalW / w.length;
-  const measure = (p: number[]) => {
-    let sq = 0,
-      worst = 0;
-    for (let i = 0; i < y.length; i++) {
-      const d = p[i] - y[i];
-      if (!Number.isFinite(d)) return [Infinity, Infinity];
-      sq += w[i] * d * d;
-      worst = Math.max(worst, Math.abs(d) * Math.sqrt(w[i] / meanW) * scale);
-    }
-    return [Math.sqrt(sq / totalW) * scale, worst];
-  };
-  const [rmse0, worst0] = measure(run(css));
-  if (!Number.isFinite(rmse0)) return css;
-  const okAt = (share: number) => (p: number[]) => {
-    const [r, m] = measure(p);
-    return r <= rmse0 + TOLERANCE * share && m <= worst0 + 3 * TOLERANCE * share;
-  };
-  const ok = okAt(1);
-
-  const parts = splitSum(css);
-  const number = new RegExp(`^(${NUMBER})$`);
-  const scaled = new RegExp(`^(${NUMBER})\\*(.+)$`);
-  let best = css;
-  if (parts.length >= 2) {
-    const terms = parts.map(({ sign, text }) => {
-      const c = text.match(number);
-      if (c) return { coef: sign * +c[1], rest: "" };
-      const m = text.match(scaled);
-      return m ? { coef: sign * +m[1], rest: m[2] } : { coef: sign, rest: text };
-    });
-    const basis = terms.map((t) => (t.rest ? run(t.rest) : y.map(() => 1)));
-    if (basis.every((b) => b.every(Number.isFinite))) {
-      const k = terms.length;
-      const gram = basis.map((p) =>
-        basis.map((q) => p.reduce((t, x, i) => t + w[i] * x * q[i], 0)),
-      );
-      const rhs = basis.map((p) => p.reduce((t, x, i) => t + w[i] * x * y[i], 0));
-      const fit = (keep: number[]) =>
-        solve(
-          keep.map((i) => keep.map((j) => gram[i][j] + (i == j ? 1e-12 : 0))),
-          keep.map((i) => rhs[i]),
-        );
-      const predict = (keep: number[], c: number[]) =>
-        y.map((_, s) => keep.reduce((t, j, n) => t + c[n] * basis[j][s], 0));
-      let keep = terms.map((_, i) => i);
-      let coef = fit(keep) ?? terms.map((t) => t.coef);
-      const dropping = okAt(0.6);
-      for (;;) {
-        let pick: { keep: number[]; c: number[]; r: number } | undefined;
-        for (const out of keep) {
-          const next = keep.filter((i) => i != out);
-          if (!next.length) continue;
-          const c = fit(next);
-          if (!c) continue;
-          const p = predict(next, c);
-          if (!dropping(p)) continue;
-          const r = measure(p)[0];
-          if (!pick || r < pick.r) pick = { keep: next, c, r };
-        }
-        if (!pick) break;
-        keep = pick.keep;
-        coef = pick.c;
-      }
-      if (ok(predict(keep, coef))) {
-        const live = keep.map((j, n) => ({ coef: coef[n], rest: terms[j].rest, digits: 8, j }));
-        const value = () =>
-          y.map((_, s) => live.reduce((t, l) => t + +l.coef.toFixed(l.digits) * basis[l.j][s], 0));
-        // biggest numbers lose digits first, because they have the most to give up
-        for (const l of [...live].sort((p, q) => Math.abs(q.coef) - Math.abs(p.coef))) {
-          for (let d = 0; d < 8; d++) {
-            const before = l.digits;
-            l.digits = d;
-            if (ok(value())) break;
-            l.digits = before;
-          }
-        }
-        const candidate = joinSum(live);
-        if (candidate.length <= best.length && ok(run(candidate))) best = candidate;
-      }
-    }
-  }
-  // Anything else (min, max, hypot, products) can still shed digits.
-  const literal = /(?<![\w.])\d*\.\d+/g;
-  const literals = [...best.matchAll(literal)].map((m) => m[0]);
-  for (const text of new Set(literals.sort((p, q) => q.length - p.length))) {
-    for (let d = 0; d < 6; d++) {
-      const short = shortNum(+text, d);
-      if (short.length >= text.length) break;
-      const next = best.replaceAll(
-        new RegExp(`(?<![\\w.])${text.replace(".", "\\.")}(?![\\d])`, "g"),
-        short,
-      );
-      if (ok(run(next))) {
-        best = next;
-        break;
-      }
-    }
-  }
-  return best;
-};
+// --- tuning fits -------------------------------------------------------------
+// Price of accuracy, in bytes per unit of a curve's error (OKLab x 1000). Every role
+// curve stops giving up digits and terms at this same price; see livetheme-tune.ts.
+const LAMBDA = +(process.env.LAMBDA ?? 4);
+const PALETTE_WEIGHT = +(process.env.PALETTE_WEIGHT ?? 10);
+const tuned: { id: string; css: string; err: number; bytes: number }[] = [];
+// Tuning is the slow part, and pure: same tuner, data and price, same answer. So it is
+// cached in build/, keyed on all of those, and editing the emitter costs seconds.
+const { createHash } = await import("node:crypto");
+const TUNER = await Promise.all(
+  ["./livetheme-tune.ts", "./livetheme-expr.ts"].map((f) =>
+    readFile(new URL(f, import.meta.url), "utf8"),
+  ),
+);
+const CACHE_URL = new URL(`../build/livetheme-tune/${variant}.json`, import.meta.url);
+const CACHE: Record<string, any> = JSON.parse(await readFile(CACHE_URL, "utf8").catch(() => "{}"));
+process.on("exit", () => {
+  mkdirSync(new URL("../build/livetheme-tune/", import.meta.url), { recursive: true });
+  writeFileSync(CACHE_URL, JSON.stringify(CACHE));
+});
 let usesH = false;
 const HUE_DIGITS = 1;
 const curves: any[] = [];
@@ -561,8 +416,30 @@ const curve = (
   maxsize: number,
 ) => {
   const key = `${variant}/${id}`;
-  if (FITS[key])
-    return id.startsWith("role/") ? simplify(FITS[key].css, vars, y, w, scale) : FITS[key].css;
+  if (FITS[key]) {
+    let candidates = FIT_SETS.map((f) => f[key]?.css).filter((c): c is string => !!c);
+    // The trivial answers are candidates too: a constant, or for an angle, nothing.
+    const angle = id.endsWith("/hue") || id.endsWith("/correction");
+    candidates.push(angle ? "0" : ".5");
+    // Angles are searched in degrees but used in radians, so tune them in radians:
+    // the conversion folds into the constants instead of being printed every time.
+    if (angle) {
+      candidates = candidates.map((c) => tidy(`${DEG_TO_RAD}*(${c})`));
+      y = y.map((v) => v * DEG_TO_RAD);
+      scale /= DEG_TO_RAD;
+    }
+    // A hue offset of exactly zero saves the whole rotation, both channels of it.
+    const overhead = id.endsWith("/hue") ? (css: string) => (css === "0" ? 0 : 24) : undefined;
+    // A palette curve is printed once but every role drawn from it inherits its error.
+    const lambda = id.startsWith("palette/") ? LAMBDA * PALETTE_WEIGHT : LAMBDA;
+    const hash = createHash("sha256")
+      .update(JSON.stringify([TUNER, candidates, vars, y, w, scale, lambda, !!overhead]))
+      .digest("hex");
+    const t = (CACHE[hash] ??= tune(candidates, { vars, y, w, scale }, lambda, overhead));
+    if (!t) throw new Error(`${key}: no candidate could be evaluated`);
+    tuned.push({ id, css: t.css, err: t.err, bytes: t.bytes });
+    return t.css;
+  }
   curves.push({ id: key, vars, y, w, scale, target, maxsize });
   return null;
 };
@@ -581,6 +458,35 @@ const ROLE_TARGET = +(process.env.ROLE_TARGET ?? 6);
 // MCU's rotations are piecewise-constant in HCT hue. Rather than transcribe the
 // tables (they move between spec versions and a stale copy fails silently), recover
 // them by scanning the spine and cutting wherever the rotation steps.
+/**
+ * Where a fixed HCT hue lands in OK hue, as a function of the source's OK chroma
+ * (alpha) and lightness (l): sampled over colours that really have that HCT hue and
+ * tuned like any other curve. A pale colour's boundary sits degrees away from a vivid
+ * one's, and depends on lightness where a vivid one's barely does.
+ */
+const BOUNDARY_LAMBDA = 20; // bytes per degree of boundary error
+const boundaryCurve = (hctHue: number, okAt: number) => {
+  const C: number[] = [],
+    L: number[] = [],
+    y: number[] = [];
+  for (let c = 6; c <= 100; c += 4)
+    for (let t = 15; t <= 92; t += 3) {
+      const hct = Hct.from(hctHue, c, t);
+      if (Math.abs(hct.chroma - c) > 2 || Math.abs(circularDiff(hct.hue, hctHue)) > 0.5) continue;
+      const [l, ch, h] = argbToOklch(hct.toInt());
+      C.push(ch);
+      L.push(l);
+      y.push(okAt + circularDiff(h, okAt));
+    }
+  const at = n(+okAt.toFixed(1));
+  if (y.length < 8) return at;
+  const t = tune(
+    [`${at} + 10*alpha + 1*l + 10*alpha*l + 10*alpha*alpha`, `${at} + 10*alpha + 1*l`, at],
+    { vars: { alpha: C, l: L }, y, w: y.map(() => 1), scale: 1 },
+    BOUNDARY_LAMBDA,
+  );
+  return t?.css ?? at;
+};
 const palInfo = new Map<string, any>();
 for (const mode of ["light", "dark"] as const) {
   for (const p of PALETTES) {
@@ -617,43 +523,43 @@ for (const mode of ["light", "dark"] as const) {
 
     const arcs = toArcs(bounds, segs);
     checkPartition(arcs as any, `${variant} ${key}`);
-    // Read the value back out of the ARCS, not out of bounds/segs. Those two are not
-    // the same function: toArcs merges the first and last segment into one wrapped arc
-    // carrying their circular mean, because SPINE's OK hue wraps partway through (HCT
-    // 0 is OK 359.4). A plain ascending scan over bounds returns the two ends as
-    // separate values, so the hue the fit targets would not be the hue the emitted
-    // arcs compute -- fitting one model and shipping another.
-    const arcIndex = (h: number) => {
-      for (let i = 0; i < arcs.length; i++) {
-        const a = arcs[i] as any;
-        if (a.all) return i;
-        // inside [lo, hi) going anticlockwise, measured as a wrapped offset
-        const span = (((a.hi - a.lo) % 360) + 360) % 360;
-        const off = (((h - a.lo) % 360) + 360) % 360;
-        if (off < span) return i;
+    // The table as CSS evaluates it: a start value plus one step per boundary.
+    // MCU places each boundary at a fixed HCT hue, and the OK hue of a fixed HCT hue
+    // moves with chroma and tone -- by tens of degrees for a pale or dark source. A
+    // step at one fixed OK hue therefore sends sources near a boundary to the wrong
+    // side, a whole rotation off. So each threshold is a plane in the source's OK
+    // chroma and lightness, both of which the relative colour exposes (alpha and l).
+    let table: { start: number; steps: { delta: number; thr: string }[] } | null = null;
+    if (!(arcs.length === 1 && (arcs[0] as any).all)) {
+      const lo360 = (x: number) => ((x % 360) + 360) % 360;
+      const round = (x: number) => +x.toFixed(HUE_DIGITS);
+      const sorted = [...arcs].sort((x: any, y: any) => lo360(x.lo) - lo360(y.lo)) as any[];
+      const values = sorted.map((r) => round(r.v));
+      const start = values.at(-1)!;
+      table = {
+        start,
+        steps: sorted.map((r, i) => ({
+          delta: round(circularDiff(values[i], i ? values[i - 1] : start)),
+          thr: boundaryCurve(hctBounds[bounds.indexOf(r.lo)], lo360(r.lo)),
+        })),
+      };
+    }
+    const thrFns = (table?.steps ?? []).map((st) => evalCss(st.thr, ["alpha", "l"]));
+    const tableHue = (s: (typeof SOURCES)[number]) => {
+      const H = ((s.okH % 360) + 360) % 360;
+      let v = table!.start;
+      for (const [k, st] of table!.steps.entries()) {
+        const t = thrFns[k](s.okC, s.okL);
+        v += st.delta * Math.min(Math.max((H - t) * 1000, 0), 1);
       }
-      return 0;
+      return absolute ? v : s.okH + v;
     };
-    const arcValue = (h: number) => (arcs[arcIndex(h)] as any).v as number;
-    let hueCss = SOURCES.map((s) => (absolute ? arcValue(s.okH) : s.okH + arcValue(s.okH)));
-    // A sample whose OK hue lands in a different arc than its HCT hue does is off by a
-    // whole rotation. Nothing downstream can repair it, so keep it out of the fits.
-    const hctArcs = toArcs(hctBounds, segs);
-    const hctIndex = (h: number) => {
-      for (let i = 0; i < hctArcs.length; i++) {
-        const a = hctArcs[i] as any;
-        if (a.all) return i;
-        const span = (((a.hi - a.lo) % 360) + 360) % 360;
-        const off = (((h - a.lo) % 360) + 360) % 360;
-        if (off < span) return i;
-      }
-      return 0;
-    };
-    const wPal = SOURCES.map((s) =>
-      bounds.length === 0 || arcIndex(s.okH) === hctIndex(s.hctH) ? 1 : 0,
-    );
-
+    const single = (arcs[0] as any).v as number;
+    let hueCss = SOURCES.map((s) => (table ? tableHue(s) : absolute ? single : s.okH + single));
     const palOk = SCHEMES[mode].map((s) => argbToOklch((s as any)[p].keyColor.toInt())[2]);
+    // A sample the table still sends a long way off can't be repaired downstream, so
+    // keep it out of the fits; the browser check still counts it.
+    const wPal = SOURCES.map((_, i) => (Math.abs(circularDiff(palOk[i], hueCss[i])) > 20 ? 0 : 1));
     const unit = {
       a: hueCss.map((h) => Math.cos(h * DEG_TO_RAD)),
       b: hueCss.map((h) => Math.sin(h * DEG_TO_RAD)),
@@ -673,9 +579,13 @@ for (const mode of ["light", "dark"] as const) {
         0.6,
         PALETTE_SIZE,
       );
+      if (corrCss === "0") corrCss = null;
       if (corrCss) {
+        // tuned in radians, see curve()
         const f = evalCss(corrCss, ["a", "b", "c", "sl"]);
-        hueCss = hueCss.map((h, i) => h + f(unit.a[i], unit.b[i], SOURCES[i].okC, SOURCES[i].okL));
+        hueCss = hueCss.map(
+          (h, i) => h + (1 / DEG_TO_RAD) * f(unit.a[i], unit.b[i], SOURCES[i].okC, SOURCES[i].okL),
+        );
       }
     }
 
@@ -706,7 +616,19 @@ for (const mode of ["light", "dark"] as const) {
       const f = evalCss(gamCss, ["a", "b"]);
       gamutCss = hu.a.map((_, i) => f(hu.a[i], hu.b[i]));
     }
-    palInfo.set(key, { p, mode, hueCss, hu, gamutCss, gamCss, corrCss, arcs, absolute, wPal });
+    palInfo.set(key, {
+      p,
+      mode,
+      hueCss,
+      hu,
+      gamutCss,
+      gamCss,
+      corrCss,
+      arcs,
+      table,
+      absolute,
+      wPal,
+    });
   }
 }
 
@@ -819,71 +741,105 @@ const hoistPass = (decls: string[]) => {
 };
 
 // --- emit --------------------------------------------------------------------
+const NUM = /^-?(\d+\.?\d*|\.\d+)$/;
+const usesAB = (expr: string) => /\b[ab]\b/.test(expr);
 const usedKeys = new Set(entries.filter((e) => !e.literal).map((e) => e.key));
 const CE = hoistable("max(hypot(a,b),.00001)");
 const pd: string[] = [];
 // --u carries: L = source lightness, (a,b) = unit hue vector, alpha = source chroma
-pd.push(`--u:oklab(from var(--m3v-source) l calc(a/${CE}) calc(b/${CE}) / calc(${CE}))`);
+pd.push(`--u:oklab(from var(--m3v-source) l calc(a/${CE}) calc(b/${CE}) / ${CE})`);
+// Two palettes can come out identical (2025's error palette is the same in light and
+// dark); the second then just points at the first.
+const paletteName = new Map<string, string>();
+const paletteByExpr = new Map<string, string>();
 for (const [key, palette] of palInfo) {
   if (!usedKeys.has(key)) continue;
   let base = "var(--u)";
-  if (!(palette.arcs.length === 1 && palette.arcs[0].all)) {
+  // a constant rotation, in degrees, still to be applied
+  let turn = 0;
+  if (palette.table) {
     // Piecewise-constant in hue, so a sum of steps on h. Only clamp() and arithmetic
     // touch the channel here, which every engine with relative colours accepts.
-    // Chromium reports hue in (-180,180] here where Firefox uses [0,360), hence --H.
+    // Chromium reports hue in (-180,180] here where Firefox uses [0,360), hence --H:
+    // mod() takes the sign of the divisor, so it wraps either into [0,360). It is also
+    // scaled by 1000, so each step is a plain difference that rises over 0.001 deg.
     usesH = true;
-    const lo = (x: number) => ((x % 360) + 360) % 360;
-    const round = (x: number) => +x.toFixed(HUE_DIGITS);
-    const sorted = [...palette.arcs].sort((x: any, y: any) => lo(x.lo) - lo(y.lo));
-    const values = sorted.map((r: any) => round(r.v));
-    const start = values.at(-1)!;
-    const steps = values.map(
-      (v: number, i: number) =>
-        `${n(round(circularDiff(v, i ? values[i - 1] : start)))}*clamp(0,(var(--H) - ${n(round(lo(sorted[i].lo)))})*1000,1)`,
+    const t = palette.table;
+    const steps = t.steps.map(
+      (st: any) => `${st.delta}*clamp(0,${tidy(`var(--H) - 1000*(${st.thr})`)},1)`,
     );
-    const hue = [palette.absolute ? n(start) : `h + ${n(start)}`, ...steps]
-      .join(" + ")
-      .replaceAll("+ -", "- ");
-    base = `oklch(from var(--u) l c calc(${hue}))`;
+    const hue = tidy([palette.absolute ? `${t.start}` : `h + ${t.start}`, ...steps].join(" + "));
+    // the light and dark palettes share their table, so it is worth a name
+    base = hoistable(`oklch(from var(--u) l c calc(${hue}))`);
   } else if (palette.absolute) {
     base = `oklab(from var(--u) l ${n(Math.cos(palette.arcs[0].v * DEG_TO_RAD))} ${n(Math.sin(palette.arcs[0].v * DEG_TO_RAD))})`;
-  } else if (Math.abs(palette.arcs[0].v) >= 0.5) {
-    const [ra, rb] = rot(palette.arcs[0].v);
-    base = `oklab(from var(--u) l calc(${ra}) calc(${rb}))`;
-  }
-  if (palette.corrCss) {
-    // The correction rides on the rotation and cannot be folded into it: it was
-    // fitted against the PALETTE hue, so it must be evaluated on the already-rotated
-    // vector. A first-order rotation also stretches the vector by sqrt(1+T*T), which
-    // the series 1 - T*T/2 takes back out without needing a stage of its own.
-    const T = hoistable(
-      `((${palette.corrCss.replaceAll("sl", "l").replaceAll(/\bc\b/g, "alpha")})*.01745)`,
-    );
+  } else if (Math.abs(palette.arcs[0].v) >= 0.5) turn = palette.arcs[0].v;
+  // A correction that tuned down to a constant is just more turn, and exact as one.
+  const corrNum = palette.corrCss && NUM.test(palette.corrCss) ? +palette.corrCss : null;
+  if (corrNum !== null) turn += corrNum / DEG_TO_RAD;
+  if (palette.corrCss && corrNum === null) {
+    // The correction rides on the rotation: it was fitted against the PALETTE hue, so
+    // it is evaluated on the already-rotated vector. A constant turn of a degree or two
+    // folds into its angle instead of costing a stage of its own: the correction then
+    // sees (a,b) that far off, far below what it resolves. A first-order rotation also
+    // stretches the vector by sqrt(1+T*T), which the series 1 - T*T/2 takes back out.
+    const corr = palette.corrCss.replaceAll("sl", "l").replaceAll(/\bc\b/g, "alpha");
+    // Only a small turn folds: the rotation is first order, good to a few degrees.
+    if (Math.abs(turn) > 3) {
+      base = `oklch(from ${base} l c ${channel(`h + ${turn.toFixed(HUE_DIGITS)}`)})`;
+      turn = 0;
+    }
+    const T = hoistable(factor(`${corr} + ${n(turn * DEG_TO_RAD)}`));
+    turn = 0;
     const NRM = hoistable(`(1 - .5*${T}*${T})`);
     base = `oklab(from ${base} l calc((a - b*${T})*${NRM}) calc((b + a*${T})*${NRM}))`;
   }
-  pd.push(`--h${key}:oklab(from ${base} calc(${palette.gamCss}) a b)`);
+  if (+turn.toFixed(HUE_DIGITS))
+    base = `oklch(from ${base} l c ${channel(`h + ${turn.toFixed(HUE_DIGITS)}`)})`;
+  // Alpha goes back to 1 here: the roles read only l, a and b, so resetting it once
+  // per palette saves doing it in every role.
+  const expr = `oklab(from ${base} ${channel(palette.gamCss)} a b / 1)`;
+  const same = paletteByExpr.get(expr);
+  if (same) {
+    paletteName.set(key, same);
+    continue;
+  }
+  paletteByExpr.set(expr, `--h${key}`);
+  paletteName.set(key, `--h${key}`);
+  pd.push(`--h${key}:${expr}`);
 }
 const byRole: Record<string, any> = {};
 for (const e of entries) (byRole[e.role] ??= {})[e.mode] = e;
 const backing: string[] = [];
+const backingByExpr = new Map<string, string>();
 const aliases = Object.entries(byRole).map(([rn, m]: [string, any], i) => {
   const one = (e: any) => {
     if (e.literal) return e.literal;
-    // C and D are each used twice (once per output channel), so they are always
-    // worth naming; hoistPass decides from their measured length.
-    const C = hoistable(`(${e.C})`);
-    const D = hoistable(`(${e.H})*.01745`);
-    // small-angle rotation by the fitted hue offset; alpha must be reset because --u
-    // carries the source chroma there and a relative colour inherits it
-    return `oklab(from var(--h${e.key}) calc(${e.L}) calc(${C}*(a - b*${D})) calc(${C}*(b + a*${D})) / 1)`;
+    const from = `var(${paletteName.get(e.key)})`;
+    // tuned in radians, see curve()
+    const H: string = e.H;
+    // No a or b anywhere: the palette colour is a unit vector, so oklch's c is 1 and
+    // h is the palette hue, and the role is just its own L, C and a turn.
+    if (NUM.test(H) && !usesAB(e.L) && !usesAB(e.C)) {
+      const h = +H === 0 ? "h" : channel(`h + ${n(+H / DEG_TO_RAD)}`);
+      return `oklch(from ${from} ${channel(e.L)} ${channel(e.C)} ${h})`;
+    }
+    const C = NUM.test(e.C) ? e.C : hoistable(factor(e.C));
+    if (+H === 0) return `oklab(from ${from} ${channel(e.L)} calc(${C}*a) calc(${C}*b))`;
+    // small-angle rotation by the fitted hue offset
+    const D = factor(H);
+    return `oklab(from ${from} ${channel(e.L)} calc(${C}*(a - b*${D})) calc(${C}*(b + a*${D})))`;
   };
   const l = one(m.light),
     d = one(m.dark);
   // Literals have nothing to compute, so only fitted colours get a registered backing.
   const back = (e: any, expr: string, suffix: string) => {
     if (e.literal) return expr;
+    // on-on-primary is primary again in some variants; one registered colour will do
+    const same = backingByExpr.get(expr);
+    if (same) return `var(${same})`;
     const name = `--r${i.toString(36)}${suffix}`;
+    backingByExpr.set(expr, name);
     backing.push(`${name}:${expr}`);
     return `var(${name})`;
   };
@@ -917,7 +873,7 @@ const css = `${registered
   }
 }
 :root, .m3-theme {
-${usesH ? "  --H:(h + 360*clamp(0,-1000*h,1));\n" : ""}${hoistPass([...pd, ...backing])}
+${usesH ? "  --H:(1000*mod(h,360));\n" : ""}${hoistPass([...pd, ...backing])}
 }
 `;
 // Alongside the library's other stylesheets, so svelte-package ships it and it is
