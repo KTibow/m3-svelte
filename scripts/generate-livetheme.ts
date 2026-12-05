@@ -418,6 +418,19 @@ const curve = (
   const key = `${variant}/${id}`;
   if (FITS[key]) {
     let candidates = FIT_SETS.map((f) => f[key]?.css).filter((c): c is string => !!c);
+    if (id.startsWith("role/")) {
+      const kind = id.split("/").at(-1);
+      const data = createHash("sha256")
+        .update(JSON.stringify([kind, vars, y, w, scale]))
+        .digest("hex");
+      const pool = POOL.get(data) ?? new Set<string>();
+      POOL.set(data, pool);
+      if (pooling) {
+        candidates.forEach((c) => pool.add(c));
+        return "0";
+      }
+      candidates = [...pool].sort();
+    }
     // The trivial answers are candidates too: a constant, or for an angle, nothing.
     const angle = id.endsWith("/hue") || id.endsWith("/correction");
     candidates.push(angle ? "0" : ".5");
@@ -440,7 +453,9 @@ const curve = (
     tuned.push({ id, css: t.css, err: t.err, bytes: t.bytes });
     return t.css;
   }
-  curves.push({ id: key, vars, y, w, scale, target, maxsize });
+  // roles come through twice (see POOL); dump them once
+  if (!id.startsWith("role/") || pooling)
+    curves.push({ id: key, vars, y, w, scale, target, maxsize });
   return null;
 };
 // Byte budgets differ by layer because the expressions are emitted a different
@@ -488,9 +503,22 @@ const boundaryCurve = (hctHue: number, okAt: number) => {
   return t?.css ?? at;
 };
 const palInfo = new Map<string, any>();
+// MCU often uses the same palette in light and dark (always, in 2021). Then the dark
+// one is the light one: fitted once, emitted once, and its roles can share text.
+const samePalette = (p: string) =>
+  [SCHEMES, SPINE_SCHEMES].every((set) =>
+    set.light.every((l: any, i) => {
+      const d = (set.dark[i] as any)[p];
+      return d.hue === l[p].hue && d.chroma === l[p].chroma;
+    }),
+  );
 for (const mode of ["light", "dark"] as const) {
   for (const p of PALETTES) {
     const key = `${CSS_KEY[p]}${mode[0]}`;
+    if (mode === "dark" && samePalette(p)) {
+      palInfo.set(key, palInfo.get(`${CSS_KEY[p]}l`));
+      continue;
+    }
     const curveName = `${PALETTE_NAME[p]}/${mode}`;
     const palOkSpine = SPINE_SCHEMES[mode].map(
       (s) => argbToOklch((s as any)[p].keyColor.toInt())[2],
@@ -617,6 +645,7 @@ for (const mode of ["light", "dark"] as const) {
       gamutCss = hu.a.map((_, i) => f(hu.a[i], hu.b[i]));
     }
     palInfo.set(key, {
+      key,
       p,
       mode,
       hueCss,
@@ -633,60 +662,72 @@ for (const mode of ["light", "dark"] as const) {
 }
 
 // --- roles -------------------------------------------------------------------
-const entries: any[] = [];
-for (const mode of ["light", "dark"] as const) {
-  for (const role of ROLES as DynamicColor[]) {
-    const roleName = role.name.replaceAll("_", "-");
-    const argbs = SCHEMES[mode].map((s) => role.getArgb(s));
-    // A role that ignores --m3v-source costs nothing to emit exactly: shadow and scrim
-    // are always black, and the 2021 error palette is a fixed hue, so a third of all
-    // roles land here. Testing the rendered argb needs no per-variant table.
-    if (argbs.every((v) => v === argbs[0])) {
-      entries.push({
-        role: roleName,
-        mode,
-        literal: "#" + (argbs[0] & 0xffffff).toString(16).padStart(6, "0"),
-      });
-      continue;
+// Roles with the same palette and the same target (light primary and dark inverse
+// primary are both tone 40) are one curve. A first pass pools every fit run's
+// candidates by the data they describe; the second tunes each pool once, so such
+// roles print as the same text and share one registered colour.
+const POOL = new Map<string, Set<string>>();
+let pooling = true;
+let entries: any[] = [];
+for (const pass of [0, 1]) {
+  pooling = pass === 0;
+  entries = [];
+  for (const mode of ["light", "dark"] as const) {
+    for (const role of ROLES as DynamicColor[]) {
+      const roleName = role.name.replaceAll("_", "-");
+      const argbs = SCHEMES[mode].map((s) => role.getArgb(s));
+      // A role that ignores --m3v-source costs nothing to emit exactly: shadow and scrim
+      // are always black, and the 2021 error palette is a fixed hue, so a third of all
+      // roles land here. Testing the rendered argb needs no per-variant table.
+      if (argbs.every((v) => v === argbs[0])) {
+        entries.push({
+          role: roleName,
+          mode,
+          literal: "#" + (argbs[0] & 0xffffff).toString(16).padStart(6, "0"),
+        });
+        continue;
+      }
+      const p = PALETTES.find(
+        (x) => (SCHEMES[mode][0] as any)[x] === role.palette(SCHEMES[mode][0]),
+      );
+      if (!p) continue;
+      const key = `${CSS_KEY[p]}${mode[0]}`;
+      const palette = palInfo.get(key);
+      if (!palette.gamutCss) continue; // palette layer not fitted yet; nothing to dump against
+      const out = argbs.map((v) => argbToOklch(v));
+      const vars = { a: palette.hu.a, b: palette.hu.b, l: palette.gamutCss };
+      const meanC = out.reduce((t, o) => t + o[1], 0) / out.length;
+      // dE per unit of residual: L and C are oklab channels, so 1000x. A hue offset is
+      // in degrees and matters only in proportion to how colourful the role is.
+      const L = curve(
+        `role/${roleName}/${mode}/lightness`,
+        vars,
+        out.map((o) => o[0]),
+        palette.wPal,
+        1000,
+        ROLE_TARGET,
+        ROLE_SIZE,
+      );
+      const C = curve(
+        `role/${roleName}/${mode}/chroma`,
+        vars,
+        out.map((o) => o[1]),
+        palette.wPal,
+        1000,
+        ROLE_TARGET,
+        ROLE_SIZE,
+      );
+      const H = curve(
+        `role/${roleName}/${mode}/hue`,
+        vars,
+        out.map((o, i) => circularDiff(o[2], palette.hueCss[i])),
+        palette.wPal.map((x: number, i: number) => x * Math.max(out[i][1], 1e-4) ** 2),
+        Math.max(meanC, 1e-3) * DEG_TO_RAD * 1000,
+        ROLE_TARGET,
+        ROLE_SIZE,
+      );
+      if (L && C && H) entries.push({ role: roleName, mode, key: palette.key, L, C, H });
     }
-    const p = PALETTES.find((x) => (SCHEMES[mode][0] as any)[x] === role.palette(SCHEMES[mode][0]));
-    if (!p) continue;
-    const key = `${CSS_KEY[p]}${mode[0]}`;
-    const palette = palInfo.get(key);
-    if (!palette.gamutCss) continue; // palette layer not fitted yet; nothing to dump against
-    const out = argbs.map((v) => argbToOklch(v));
-    const vars = { a: palette.hu.a, b: palette.hu.b, l: palette.gamutCss };
-    const meanC = out.reduce((t, o) => t + o[1], 0) / out.length;
-    // dE per unit of residual: L and C are oklab channels, so 1000x. A hue offset is
-    // in degrees and matters only in proportion to how colourful the role is.
-    const L = curve(
-      `role/${roleName}/${mode}/lightness`,
-      vars,
-      out.map((o) => o[0]),
-      palette.wPal,
-      1000,
-      ROLE_TARGET,
-      ROLE_SIZE,
-    );
-    const C = curve(
-      `role/${roleName}/${mode}/chroma`,
-      vars,
-      out.map((o) => o[1]),
-      palette.wPal,
-      1000,
-      ROLE_TARGET,
-      ROLE_SIZE,
-    );
-    const H = curve(
-      `role/${roleName}/${mode}/hue`,
-      vars,
-      out.map((o, i) => circularDiff(o[2], palette.hueCss[i])),
-      palette.wPal.map((x: number, i: number) => x * Math.max(out[i][1], 1e-4) ** 2),
-      Math.max(meanC, 1e-3) * DEG_TO_RAD * 1000,
-      ROLE_TARGET,
-      ROLE_SIZE,
-    );
-    if (L && C && H) entries.push({ role: roleName, mode, key, L, C, H });
   }
 }
 

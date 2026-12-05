@@ -97,6 +97,8 @@ const FOLD: Record<string, (...x: number[]) => number> = {
   abs: Math.abs,
   sign: Math.sign,
   hypot: Math.hypot,
+  cos: Math.cos,
+  sin: Math.sin,
   round: (x, step = 1) => Math.round(x / step) * step,
   clamp: (lo, v, hi) => Math.max(lo, Math.min(v, hi)),
 };
@@ -117,6 +119,13 @@ const scaled = (c: number, rest: Node | null): Node => {
   return { k: "prod", fs: [{ e: num(c), div: false }, ...fs] };
 };
 const key = (e: Node) => print(e);
+/** a canonical order: plain names, then compound terms, then numbers; by text */
+const order = (p: Node, q: Node) => {
+  const rank = (e: Node) => (e.k === "id" ? 0 : e.k === "num" ? 2 : 1);
+  const kp = print(coef(p)[1] ?? p),
+    kq = print(coef(q)[1] ?? q);
+  return rank(coef(p)[1] ?? p) - rank(coef(q)[1] ?? q) || (kp < kq ? -1 : kp > kq ? 1 : 0);
+};
 
 const sumOf = (parts: { s: 1 | -1; e: Node }[], spread: boolean): Node => {
   let c = 0;
@@ -139,7 +148,8 @@ const sumOf = (parts: { s: 1 | -1; e: Node }[], spread: boolean): Node => {
     terms.push({ s: v < 0 ? -1 : 1, e: scaled(Math.abs(v), rest) });
   };
   for (const t of parts) add(t.s, t.e);
-  const live = terms.filter((t) => !(isNum(t.e) && t.e.v === 0));
+  // a fixed order, for the same reason as in products
+  const live = terms.filter((t) => !(isNum(t.e) && t.e.v === 0)).sort((p, q) => order(p.e, q.e));
   if (c !== 0) live.push({ s: c < 0 ? -1 : 1, e: num(Math.abs(c)) });
   if (!live.length) return num(0);
   // a positive term first, so the sum doesn't open with a unary minus
@@ -177,7 +187,9 @@ export const normalize = (e: Node): Node => {
       }
       if (c === 0) return num(0);
       // a divisor can't lead, so the multiplied factors go first
-      fs.sort((p, q) => +p.div - +q.div);
+      // ...and within each group a fixed order, so a*l and l*a print alike and gzip
+      // and hoisting see one string
+      fs.sort((p, q) => +p.div - +q.div || order(p.e, q.e));
       const out = scaled(
         c,
         fs.length ? (fs.length === 1 && !fs[0].div ? fs[0].e : { k: "prod", fs }) : null,
@@ -310,8 +322,9 @@ export const print = (e: Node): string => {
         .map((t, i) => {
           const s = print(t.e);
           if (i) return `${t.s < 0 ? " - " : " + "}${s}`;
-          // a leading minus: a number takes it, anything else needs -1* (-a is an ident)
-          return t.s > 0 ? s : isNum(t.e) ? `-${s}` : `-1*${s}`;
+          // a leading minus: anything starting with a number takes it (-.9*a), anything
+          // else needs -1* (-a would be an identifier)
+          return t.s > 0 ? s : /^[\d.]/.test(s) ? `-${s}` : `-1*${s}`;
         })
         .join("");
     case "prod":

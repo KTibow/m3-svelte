@@ -45,7 +45,7 @@ Swap the import for another file in `m3-svelte/etc/livetheme/`:
 
 A live theme is an approximation of Material Color Utilities (MCU) in CSS. It's close: for
 Tonal Spot 2025, the median color differs from MCU by 0.37 ΔE (OKLab × 100), and the worst
-measured case by 4.5. It costs about 2.6 KB gzipped, plus the work of computing the colors on each
+measured case by 4.5. It costs about 2.5 KB gzipped, plus the work of computing the colors on each
 page load. Vibrant 2025 and Expressive 2025 are the least accurate styles: a few roles there jump
 abruptly in MCU (Expressive 2025's tertiary hue swings 200° across one degree of source hue), and
 a source color right at such a jump can be off by up to 28 ΔE.

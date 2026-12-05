@@ -4,9 +4,6 @@
 @property --htl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hnl{syntax:"<color>";inherits:true;initial-value:#000}
 @property --hel{syntax:"<color>";inherits:true;initial-value:#000}
-@property --hpd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --hsd{syntax:"<color>";inherits:true;initial-value:#000}
-@property --htd{syntax:"<color>";inherits:true;initial-value:#000}
 @property --r0l{syntax:"<color>";inherits:true;initial-value:#000}
 @property --r0d{syntax:"<color>";inherits:true;initial-value:#000}
 @property --r2l{syntax:"<color>";inherits:true;initial-value:#000}
@@ -132,24 +129,19 @@
 }
 :root, .m3-theme {
   --H:(1000*mod(h,360));
-  --z0: oklch(from var(--u) l c calc(h + 55.7*clamp(0,var(--H) - 40000,1) - 17*clamp(0,var(--H) - 42000*alpha - 98000,1) - 48.6*clamp(0,var(--H) - 41000*alpha - 153000,1) + 70.3*clamp(0,var(--H) - 203800,1) - 38.4*clamp(0,var(--H) - 1000*(alpha*(118*l + 355*alpha - 227) + 287),1) - 22*clamp(0,var(--H) + 34000*alpha - 334000,1) - 32.2));
-  --z1: (1 - .5*var(--z3)*var(--z3));
-  --z2: (1 - .5*var(--z4)*var(--z4));
-  --z3: (.018*((a - 2.4*b)*(18*alpha - a - b + 1) - l) + .0217);
-  --z4: (.008*(a - 2.4*b)*(45*alpha - b - 3*a + 2) + .0217);
-  --z5: .008*max(.8*(b - 14*a)*b*b*b*b,l);
-  --z6: max(hypot(a,b),.00001);
-  --z7: .005*(b + a + 4);
-  --u:oklab(from var(--m3v-source) l calc(a/var(--z6)) calc(b/var(--z6)) / var(--z6));
-  --hpl:oklab(from oklab(from var(--u) l calc((a - b*var(--z3))*var(--z1)) calc((b + a*var(--z3))*var(--z1))) calc(.96 - .022*a*(b + 1)) a b / 1);
+  --z0: (1 - .5*var(--z1)*var(--z1));
+  --z1: (.018*((18*alpha - a - b + 1)*(a - 2.4*b) - l) + .0217);
+  --z2: .008*max(.8*b*b*b*b*(b - 14*a),l);
+  --z3: max(hypot(a,b),.00001);
+  --z4: (.01*(a + b) + .052);
+  --z5: .005*(a + b + 4);
+  --u:oklab(from var(--m3v-source) l calc(a/var(--z3)) calc(b/var(--z3)) / var(--z3));
+  --hpl:oklab(from oklab(from var(--u) l calc((a - b*var(--z1))*var(--z0)) calc((b + a*var(--z1))*var(--z0))) calc(.96 - .022*a*(b + 1)) a b / 1);
   --hsl:oklab(from oklch(from var(--u) l c calc(h + 2.2)) calc(b*(b*(b*(b*(.09*a - .05*b - .053*b*b + .084) + .077) - .046*a - .028) - .024*a - .032) - .014*a + .9682) a b / 1);
-  --htl:oklab(from var(--z0) calc(b*(b*(b*(b*(.104*b*b - .07*b - .15*a - .18) - .09*a + .127) + .13*a + .054) + .033*a - .04) - .052*a + .938) a b / 1);
+  --htl:oklab(from oklch(from var(--u) l c calc(h - 22*clamp(0,34000*alpha + var(--H) - 334000,1) - 38.4*clamp(0,var(--H) - 1000*(alpha*(355*alpha + 118*l - 227) + 287),1) + 70.3*clamp(0,var(--H) - 203800,1) + 55.7*clamp(0,var(--H) - 40000,1) - 17*clamp(0,var(--H) - 42000*alpha - 98000,1) - 48.6*clamp(0,var(--H) - 43000*alpha - 153000,1) - 32.2)) calc(b*(.029*a + b*(.124*a + b*(b*(.1*b*b - .146*a - .07*b - .171) - .086*a + .13) + .05) - .043) - .051*a + .937) a b / 1);
   --hnl:oklab(from oklch(from var(--u) l c calc(h - 9.5)) 1 a b / 1);
-  --hel:oklab(from oklch(from var(--u) l c calc(11.2*clamp(0,var(--H) - 4000,1) + 10.4*clamp(0,var(--H) - 15000,1) - 21.6*clamp(0,var(--H) - 26000,1) + 11.2*clamp(0,var(--H) - 35600,1) + 10.4*clamp(0,var(--H) - 45000,1) - 10.4*clamp(0,var(--H) - 1000*(alpha*(217 - 66*l - 544*alpha) + 138),1) - 11.2*clamp(0,var(--H) - 1000*(alpha*(122*l + 466*alpha - 250) + l + 282),1) + 13.1)) .76 a b / 1);
-  --hpd:oklab(from oklab(from var(--u) l calc((a - b*var(--z4))*var(--z2)) calc((b + a*var(--z4))*var(--z2))) calc(.96 - .022*(a*b + a)) a b / 1);
-  --hsd:oklab(from oklch(from var(--u) l c calc(h + 2.2)) calc(.967 - .02*a*(a*(a + b) + b)) a b / 1);
-  --htd:oklab(from var(--z0) calc(.037*min(b,-1.6*a*(b + .87)) + .938) a b / 1);
-  --r0l:oklab(from var(--hnl) .985 calc(var(--z5)*a) calc(var(--z5)*b));
+  --hel:oklab(from oklch(from var(--u) l c calc(10.4*clamp(0,var(--H) - 15000,1) - 10.4*clamp(0,var(--H) - 1000*(alpha*(221 - 796*alpha) + 137),1) - 11.2*clamp(0,var(--H) - 1000*(l + alpha*(466*alpha + 122*l - 250) + 282),1) - 21.6*clamp(0,var(--H) - 26000,1) + 11.2*clamp(0,var(--H) - 35600,1) + 11.2*clamp(0,var(--H) - 4000,1) + 10.4*clamp(0,var(--H) - 45000,1) + 13.1)) .76 a b / 1);
+  --r0l:oklab(from var(--hnl) .985 calc(var(--z2)*a) calc(var(--z2)*b));
   --r0d:oklch(from var(--hnl) .165 .004 h);
   --r2l:oklch(from var(--hnl) .97 .008 h);
   --r2d:oklch(from var(--hnl) .188 .005 h);
@@ -171,31 +163,31 @@
   --rbl:oklch(from var(--hnl) .696 .006 h);
   --rbd:oklch(from var(--hnl) .449 .005 h);
   --rcl:oklch(from var(--hpl) .483 .018 h);
-  --rcd:oklch(from var(--hpd) .828 .02 h);
+  --rcd:oklch(from var(--hpl) .828 .02 h);
   --rdl:oklch(from var(--hpl) .978 .014 h);
-  --rdd:oklch(from var(--hpd) .372 .018 h);
-  --rel:oklab(from var(--hpl) .915 calc(var(--z7)*a) calc(var(--z7)*b));
-  --red:oklch(from var(--hpd) .397 .018 h);
+  --rdd:oklch(from var(--hpl) .372 .018 h);
+  --rel:oklab(from var(--hpl) .915 calc(var(--z5)*a) calc(var(--z5)*b));
+  --red:oklch(from var(--hpl) .397 .018 h);
   --rfl:oklch(from var(--hpl) .438 .018 h);
-  --rfd:oklab(from var(--hpd) .859 calc(var(--z7)*a) calc(var(--z7)*b));
+  --rfd:oklab(from var(--hpl) .859 calc(var(--z5)*a) calc(var(--z5)*b));
   --rgl:oklch(from var(--hpl) l .02 h);
-  --rgd:oklch(from var(--hpd) .485 .018 h);
+  --rgd:oklch(from var(--hpl) .485 .018 h);
   --rhl:oklch(from var(--hsl) .487 .01 h);
-  --rhd:oklch(from var(--hsd) .699 .01 h);
+  --rhd:oklch(from var(--hsl) .699 .01 h);
   --ril:oklch(from var(--hsl) .983 .007 h);
-  --rid:oklch(from var(--hsd) .244 .008 h);
+  --rid:oklch(from var(--hsl) .244 .008 h);
   --rjl:oklch(from var(--hsl) .915 .01 h);
-  --rjd:oklch(from var(--hsd) .354 .009 h);
+  --rjd:oklch(from var(--hsl) .354 .009 h);
   --rkl:oklch(from var(--hsl) .437 .009 h);
-  --rkd:oklch(from var(--hsd) .806 .01 h);
+  --rkd:oklch(from var(--hsl) .806 .01 h);
   --rll:oklab(from var(--htl) .487 calc(.06*max(b,.76)*a) calc(.06*max(b,.76)*b));
-  --rld:oklch(from var(--htd) calc(.6*l + .4) calc(.04*l) h);
+  --rld:oklch(from var(--htl) calc(.6*l + .4) calc(.04*l) h);
   --rml:oklch(from var(--htl) .983 calc(.344*l - .3) h);
-  --rmd:oklab(from var(--htd) calc(.504*l) calc(.06*max(b,.76)*a) calc(.06*max(b,.76)*b));
-  --rnl:oklab(from var(--htl) l calc((.01*(b + a) + .052)*a) calc((.01*(b + a) + .052)*b));
-  --rnd:oklab(from var(--htd) min(l,.935) calc((.01*(a + b) + .052)*a) calc((.01*(a + b) + .052)*b));
+  --rmd:oklab(from var(--htl) calc(.505*l) calc(.06*max(b,.76)*a) calc(.06*max(b,.76)*b));
+  --rnl:oklab(from var(--htl) l calc(var(--z4)*a) calc(var(--z4)*b));
+  --rnd:oklab(from var(--htl) min(l,.935) calc(var(--z4)*a) calc(var(--z4)*b));
   --rol:oklab(from var(--htl) calc(.48*l) calc(.057*max(b,.8)*a) calc(.057*max(b,.8)*b));
-  --rod:oklab(from var(--htd) calc(.47*l) calc((.004*b + .048)*a) calc((.004*b + .048)*b));
+  --rod:oklab(from var(--htl) calc(.472*l) calc((.004*b + .048)*a) calc((.004*b + .048)*b));
   --rpl:oklch(from var(--hel) .5 .128 h);
   --rpd:oklch(from var(--hel) .715 .14 h);
   --rql:oklch(from var(--hel) .984 .008 h);
@@ -205,19 +197,19 @@
   --rsl:oklch(from var(--hel) .385 .118 h);
   --rsd:oklch(from var(--hel) .787 .124 h);
   --rvl:oklch(from var(--hpl) .482 .018 h);
-  --rvd:oklch(from var(--hpd) .827 .02 h);
+  --rvd:oklch(from var(--hpl) .827 .02 h);
   --rwl:oklch(from var(--hpl) .89 .02 h);
-  --rwd:oklch(from var(--hpd) .293 .018 h);
+  --rwd:oklch(from var(--hpl) .293 .018 h);
   --rxl:oklch(from var(--hpl) .42 .018 h);
-  --rxd:oklch(from var(--hpd) .742 .02 h);
+  --rxd:oklch(from var(--hpl) .742 .02 h);
   --ryl:oklch(from var(--hsl) .89 .01 h);
-  --ryd:oklch(from var(--hsd) .294 .009 h);
+  --ryd:oklch(from var(--hsl) .294 .009 h);
   --rzl:oklch(from var(--hsl) .42 .009 h);
-  --rzd:oklch(from var(--hsd) .742 .01 h);
+  --rzd:oklch(from var(--hsl) .742 .01 h);
   --r10l:oklab(from var(--htl) .89 calc((.008*b + .051)*a) calc((.008*b + .051)*b));
-  --r10d:oklab(from var(--htd) calc(.007*a + .294) calc(.047*a) calc(.047*b));
+  --r10d:oklab(from var(--htl) calc(.007*a + .294) calc(.047*a) calc(.047*b));
   --r11l:oklch(from var(--htl) .42 .048 h);
-  --r11d:oklab(from var(--htd) calc(.007*a + .741) calc((.01*(b + a) + .05)*a) calc((.01*(b + a) + .05)*b));
+  --r11d:oklab(from var(--htl) calc(.007*a + .741) calc((.01*(a + b) + .05)*a) calc((.01*(a + b) + .05)*b));
   --r12l:oklch(from var(--hel) .897 .054 h);
   --r12d:oklch(from var(--hel) .306 .11 h);
   --r13l:oklch(from var(--hel) .435 .122 h);

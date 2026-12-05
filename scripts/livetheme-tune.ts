@@ -125,6 +125,11 @@ const nelderMead = (f: (x: number[]) => number, x0: number[], free: number[], it
   return at(simplex[best]);
 };
 
+// How many move sequences the search keeps alive. Restarting Nelder-Mead from
+// scrambled constants was tried too and never found a lower valley; this does
+// find shorter forms (about 1% of the stylesheet).
+const BEAM = 3;
+
 export type Tuned = { css: string; rmse: number; worst: number; err: number; bytes: number };
 
 /**
@@ -262,39 +267,65 @@ export const tune = (
     let P = refine(values, live, 400);
     // the search's own numbers are a candidate too, in case refining made it worse
     if (err(values) < err(P)) P = values;
-    let cur = costOf(P, live);
-    for (;;) {
-      let pick:
-        | { P: number[]; alive: boolean[]; c: NonNullable<typeof cur>; j?: number; dg?: number }
-        | undefined;
-      // give up one term
-      if (live.filter(Boolean).length > 1)
-        terms.forEach((_, i) => {
-          if (!live[i]) return;
-          const alive = live.map((a, k) => a && k !== i);
-          const Q = linearRefit(P, alive);
-          const c = costOf(Q, alive);
-          if (c && (!pick || c.cost < pick.c.cost)) pick = { P: Q, alive, c };
-        });
-      // or freeze one constant at fewer digits
-      for (const j of freeIdx().filter((j) => termsWith(j).some((t) => live[terms.indexOf(t)])))
-        for (let dg = 0; dg <= 4; dg++) {
-          const Q = [...P];
-          Q[j] = +P[j].toFixed(dg);
-          digits[j] = dg;
-          const R = linearRefit(Q, live);
-          const c = costOf(R, live);
-          digits[j] = undefined;
-          if (c && (!pick || c.cost < pick.c.cost)) pick = { P: R, alive: live, c, j, dg };
-        }
-      // stop once nothing pays; anything still free keeps six decimals
-      if (!pick || (cur && pick.c.cost >= cur.cost - 1e-9)) break;
-      const p = pick as NonNullable<typeof pick>;
-      if (p.j !== undefined) digits[p.j] = p.dg;
-      live.splice(0, live.length, ...p.alive);
-      P = refine(p.P, live, 60);
-      cur = costOf(P, live) ?? p.c;
+    type State = {
+      P: number[];
+      live: boolean[];
+      digits: (number | undefined)[];
+      c: NonNullable<ReturnType<typeof costOf>>;
+    };
+    const load = (st: State) => {
+      live.splice(0, live.length, ...st.live);
+      digits.splice(0, digits.length, ...st.digits);
+    };
+    const start = costOf(P, live);
+    if (!start) continue;
+    let beam: State[] = [{ P, live: [...live], digits: [...digits], c: start }];
+    let top = beam[0];
+    // Beam search over moves: the greedy walk takes the single best move and stops at
+    // the first one that doesn't pay; a beam keeps the runners-up and lets the walk go
+    // a step or two downhill-in-cost-but-not-yet, which is how it gets out of a dip.
+    for (let stall = 0; stall <= (BEAM > 1 ? 2 : 0);) {
+      const kids: State[] = [];
+      for (const st of beam) {
+        load(st);
+        if (st.live.filter(Boolean).length > 1)
+          terms.forEach((_, i) => {
+            if (!st.live[i]) return;
+            const alive = st.live.map((a, k) => a && k !== i);
+            const Q = linearRefit(st.P, alive);
+            const c = costOf(Q, alive);
+            if (c) kids.push({ P: Q, live: alive, digits: [...st.digits], c });
+          });
+        for (const j of freeIdx().filter((j) =>
+          termsWith(j).some((t) => st.live[terms.indexOf(t)]),
+        ))
+          for (let dg = 0; dg <= 4; dg++) {
+            const Q = [...st.P];
+            Q[j] = +st.P[j].toFixed(dg);
+            digits[j] = dg;
+            const R = linearRefit(Q, live);
+            const c = costOf(R, live);
+            const dgs = [...digits];
+            digits[j] = undefined;
+            if (c) kids.push({ P: R, live: [...live], digits: dgs, c });
+          }
+      }
+      const seen = new Set<string>();
+      const ranked = kids
+        .sort((x, y) => x.c.cost - y.c.cost)
+        .filter((k) => !seen.has(k.c.css + k.digits.join()) && seen.add(k.c.css + k.digits.join()))
+        .slice(0, BEAM);
+      if (!ranked.length) break;
+      beam = ranked.map((k) => {
+        load(k);
+        const R = refine(k.P, live, 60);
+        return { ...k, P: R, c: costOf(R, live) ?? k.c };
+      });
+      beam.sort((x, y) => x.c.cost - y.c.cost);
+      if (beam[0].c.cost < top.c.cost - 1e-9) ((top = beam[0]), (stall = 0));
+      else stall++;
     }
+    const cur = top.c;
     if (cur && (!best || cur.cost < best.cost)) best = cur;
   }
   if (!best) return null;
