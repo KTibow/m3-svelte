@@ -86,7 +86,7 @@
   }
   :root, .m3-theme {
     --m3c-surface: light-dark(var(--r0),var(--r1));
-    --m3c-surface-container-lowest: light-dark(#ffffff,#000000);
+    --m3c-surface-container-lowest: light-dark(#fff,#000);
     --m3c-surface-container-low: light-dark(var(--r2),var(--r3));
     --m3c-surface-container: light-dark(var(--r4),var(--r5));
     --m3c-surface-container-high: light-dark(var(--r6),var(--r7));
@@ -114,8 +114,8 @@
     --m3c-on-error: light-dark(var(--r1d),var(--r1e));
     --m3c-error-container: light-dark(var(--r1f),var(--r1g));
     --m3c-on-error-container: light-dark(var(--r1h),var(--r1i));
-    --m3c-shadow: #000000;
-    --m3c-scrim: #000000;
+    --m3c-shadow: #000;
+    --m3c-scrim: #000;
     --m3c-on-on-primary: light-dark(var(--r1j),var(--r1k));
     --m3c-primary-container-subtle: light-dark(var(--r1l),var(--r1m));
     --m3c-on-primary-container-subtle: light-dark(var(--r1n),var(--r1o));

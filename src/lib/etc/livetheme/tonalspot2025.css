@@ -87,7 +87,7 @@
   }
   :root, .m3-theme {
     --m3c-surface: light-dark(var(--r0),var(--r1));
-    --m3c-surface-container-lowest: light-dark(#ffffff,#000000);
+    --m3c-surface-container-lowest: light-dark(#fff,#000);
     --m3c-surface-container-low: light-dark(var(--r2),var(--r3));
     --m3c-surface-container: light-dark(var(--r4),var(--r5));
     --m3c-surface-container-high: light-dark(var(--r6),var(--r7));
@@ -115,8 +115,8 @@
     --m3c-on-error: light-dark(var(--r1d),var(--r1e));
     --m3c-error-container: light-dark(var(--r1f),var(--r1g));
     --m3c-on-error-container: light-dark(var(--r1h),var(--r1i));
-    --m3c-shadow: #000000;
-    --m3c-scrim: #000000;
+    --m3c-shadow: #000;
+    --m3c-scrim: #000;
     --m3c-on-on-primary: light-dark(var(--r1j),var(--r1k));
     --m3c-primary-container-subtle: light-dark(var(--r1l),var(--r1m));
     --m3c-on-primary-container-subtle: light-dark(var(--r1n),var(--r1o));
@@ -185,7 +185,7 @@
   --ru:oklab(from var(--hpd) calc(.008*a + .486) calc((.006*(a + b) + .064)*a) calc((.006*(a + b) + .064)*b));
   --rv:oklab(from var(--hsl) .488 calc((.006*(a + b) + .038)*a) calc((.006*(a + b) + .038)*b));
   --rw:oklab(from var(--hsl) calc(.005*a + .828) calc(var(--zc)*a) calc(var(--zc)*b));
-  --rx:oklch(from var(--hsl) .983 .017 h);
+  --rx:oklab(from var(--hsl) .983 calc((.019*l - .01*a)*a) calc((.019*l - .01*a)*b));
   --ry:oklab(from var(--hsl) .372 calc((.005*(a + b) + .037)*a) calc((.005*(a + b) + .037)*b));
   --rz:oklab(from var(--hsl) calc(.005*a + .914) calc(var(--z7)*a) calc(var(--z7)*b));
   --r10:oklab(from var(--hsl) calc(.005*a + .354) calc((.04*l + .005*(a + b))*a) calc((.04*l + .005*(a + b))*b));

@@ -525,6 +525,46 @@ const TONE_DATA: { L: string; K: string; D: string; edge: string } = JSON.parse(
   readFileSync(new URL("./livetheme-tone.json", import.meta.url), "utf8"),
 );
 const TONE = variant.endsWith("2021") ? TONE_DATA : null;
+// How far outside sRGB the shared tone, unclipped, puts a palette of unit hue (a,b),
+// chroma c = C/100 at tone t = T/100: the chroma, in dE, that would have to go.
+const toneJs = Object.fromEntries(
+  (["L", "K", "D"] as const).map((k) => [k, evalCss(TONE_DATA[k], ["a", "b", "c", "l"])]),
+);
+const inSrgb = (L: number, x: number, y: number) => {
+  const l = (L + 0.3963377774 * x + 0.2158037573 * y) ** 3,
+    m = (L - 0.1055613458 * x - 0.0638541728 * y) ** 3,
+    s = (L - 0.0894841775 * x - 1.291485548 * y) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].every((v) => v > -1e-4 && v < 1 + 1e-4);
+};
+const overshoot = (a: number, b: number, c: number, t: number) => {
+  const k = toneJs.K(a, b, c, t),
+    d = toneJs.D(a, b, c, t),
+    L = toneJs.L(a, b, c, t);
+  const x = k * (a - b * d),
+    y = k * (b + a * d);
+  let lo = 0,
+    hi = 1;
+  if (inSrgb(L, x, y)) return 0;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (inSrgb(L, x * mid, y * mid)) lo = mid;
+    else hi = mid;
+  }
+  return 100 * Math.hypot(x, y) * (1 - lo);
+};
+let clips = false;
+// A palette's chroma/1.2, as its alpha. A constant is rounded to 4 places, a hundredth
+// of a unit of MCU chroma; no more is meaningful.
+const alphaOf = (c: string) =>
+  NUM.test(c) ? String(+(+c / 1.2).toFixed(4)).replace(/^0\./, ".") : channel(`(${c})/1.2`);
+const shortHex = (argb: number) => {
+  const h = (argb & 0xffffff).toString(16).padStart(6, "0");
+  return "#" + (/^(.)\1(.)\2(.)\3$/.test(h) ? h[0] + h[2] + h[4] : h);
+};
 // a palette's chroma belongs to the palette, not to any one role: fitted once
 const palChroma = new Map<string, string>();
 // a constant, or a fit in the palette's hue as CSS computes it
@@ -720,7 +760,7 @@ for (const pass of [0, 1]) {
         entries.push({
           role: roleName,
           mode,
-          literal: "#" + (argbs[0] & 0xffffff).toString(16).padStart(6, "0"),
+          literal: shortHex(argbs[0]),
         });
         continue;
       }
@@ -743,6 +783,16 @@ for (const pass of [0, 1]) {
             860,
           );
           entries.push({ role: roleName, mode, key: palette.key, T });
+          // Does this role leave sRGB by more than 1 dE, for any source? If no role does,
+          // the sheet needs no --S: the browser's own clip of a colour that close to the
+          // edge moves it by less than that (Neutral 2021: at most .6, and no change
+          // against MCU), and the sheet saves the edge and a stage per role.
+          const fT = evalCss(T, ["a", "b"]),
+            fc = evalCss(palChroma.get(palette.key)!, ["a", "b"]);
+          palette.hu.a.forEach((a: number, i: number) => {
+            const b = palette.hu.b[i];
+            if (palette.wPal[i] && overshoot(a, b, fc(a, b), fT(a, b)) > 1) clips = true;
+          });
         }
         continue;
       }
@@ -897,7 +947,7 @@ for (const [key, palette] of palInfo) {
   // With the tone system no role reads the cusp, and the palette carries its chroma
   // (/1.2, to fit) in alpha, where the shared tone reads it.
   const expr = TONE
-    ? `oklab(from ${base} 0 a b / ${channel(`(${palChroma.get(palette.key)})/1.2`)})`
+    ? `oklab(from ${base} 0 a b / ${alphaOf(palChroma.get(palette.key)!)})`
     : `oklab(from ${base} ${channel(palette.gamCss)} a b / 1)`;
   const same = paletteByExpr.get(expr);
   if (same) {
@@ -918,6 +968,7 @@ const aliases = Object.entries(byRole).map(([rn, m]: [string, any]) => {
     if (e.T !== undefined) {
       // the palette at tone T, through the shared tone, then pulled inside the gamut
       const at = `oklab(from var(${paletteName.get(e.key)}) ${channel(e.T)} a b)`;
+      if (!clips) return `oklab(from ${at} var(--tone))`;
       return `oklab(from oklab(from ${at} var(--tone)) l calc(a*var(--S)) calc(b*var(--S)))`;
     }
     const from = `var(${paletteName.get(e.key)})`;
@@ -981,7 +1032,7 @@ const toneText = (hoist: (s: string) => string) => {
 const toneDecls = () => {
   if (!TONE) return [];
   const t = toneText(hoistable);
-  return [`--S:${t.S}`, `--tone:${t.tone}`];
+  return [...(clips ? [`--S:${t.S}`] : []), `--tone:${t.tone}`];
 };
 const registered = [...pd, ...backing].map((x) => x.slice(0, x.indexOf(":")));
 const css = `${registered

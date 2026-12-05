@@ -59,7 +59,7 @@
   }
   :root, .m3-theme {
     --m3c-surface: light-dark(var(--r0),var(--r1));
-    --m3c-surface-container-lowest: light-dark(#ffffff,var(--r2));
+    --m3c-surface-container-lowest: light-dark(#fff,var(--r2));
     --m3c-surface-container-low: light-dark(var(--r3),var(--r4));
     --m3c-surface-container: light-dark(var(--r5),var(--r6));
     --m3c-surface-container-high: light-dark(var(--r7),var(--r8));
@@ -71,24 +71,24 @@
     --m3c-inverse-surface: light-dark(var(--rf),var(--r9));
     --m3c-inverse-on-surface: light-dark(var(--rg),var(--rf));
     --m3c-primary: light-dark(var(--rh),var(--ri));
-    --m3c-on-primary: light-dark(#ffffff,var(--rj));
+    --m3c-on-primary: light-dark(#fff,var(--rj));
     --m3c-primary-container: light-dark(var(--rk),var(--rl));
     --m3c-on-primary-container: light-dark(var(--rl),var(--rk));
     --m3c-inverse-primary: light-dark(var(--ri),var(--rh));
     --m3c-secondary: light-dark(var(--rm),var(--rn));
-    --m3c-on-secondary: light-dark(#ffffff,var(--ro));
+    --m3c-on-secondary: light-dark(#fff,var(--ro));
     --m3c-secondary-container: light-dark(var(--rp),var(--rq));
     --m3c-on-secondary-container: light-dark(var(--rq),var(--rp));
     --m3c-tertiary: light-dark(var(--rr),var(--rs));
-    --m3c-on-tertiary: light-dark(#ffffff,var(--rt));
+    --m3c-on-tertiary: light-dark(#fff,var(--rt));
     --m3c-tertiary-container: light-dark(var(--ru),var(--rv));
     --m3c-on-tertiary-container: light-dark(var(--rv),var(--ru));
     --m3c-error: light-dark(#ba1a1a,#ffb4ab);
-    --m3c-on-error: light-dark(#ffffff,#690005);
+    --m3c-on-error: light-dark(#fff,#690005);
     --m3c-error-container: light-dark(#ffdad6,#93000a);
     --m3c-on-error-container: light-dark(#93000a,#ffdad6);
-    --m3c-shadow: #000000;
-    --m3c-scrim: #000000;
+    --m3c-shadow: #000;
+    --m3c-scrim: #000;
     --m3c-on-on-primary: light-dark(var(--rw),var(--rx));
     --m3c-primary-container-subtle: light-dark(var(--ry),var(--rz));
     --m3c-on-primary-container-subtle: light-dark(var(--r10),var(--r11));
@@ -110,14 +110,14 @@
   --z6: (.035*a + .0455*alpha*b*(5*a + 5*b - 16) + .0033);
   --z7: .26*alpha*(l - alpha - b - (a - b)*min(a,alpha));
   --z8: max(hypot(a,b),.00001);
-  --S:min(max(.1*l + .35*l*l + .0487,0)/max(.9*a + b*(.53*l - .57),0),max(.203*l,0)/max(.03*a + b,0),max(.2063*l - .03*l*l - .005,0)/max(a*(.08*l - .99) - b*(.164*l + .191),0),max(.215*l*l - .873*l + .66,0)/max(-1*b - .08*a*l,0),max(.74*l*l - 1.885*l + 1.149,0)/max(.93*a + .4*b,0),max(10.28*l*l - 20.68*l + 10.51,0)/max(.46*b - 1.2*a,0),1);
-  --tone:calc(.8634*l + 1.2*alpha*(a*(-1*alpha*(.006*b + .0186) + a*(.008*b - .008*a - .006) + l*(a*(.015*a*l - .005*a - .01*b - .014*l + .01) - .006*b - .09*l + .018*b*l + .085) + .0244) - .00144*alpha - .0092*b + l*(.018*b*l - .009*b - .033*l + .0248) + .0076) + .1367) calc(var(--z4)*(a - b*var(--z3))) calc(var(--z4)*(b + a*var(--z3))) / 1;
+  --S:min(max(.1*l + .35*l*l + .0487,0)/max(.9*a + b*(.53*l - .57),0),max(.203*l,0)/max(.03*a + b,0),max(.2063*l - .03*l*l - .005,0)/max(a*(.08*l - .99) - b*(.164*l + .191),0),max(.215*l*l - .873*l + .66,0)/max(-.08*a*l - b,0),max(.74*l*l - 1.885*l + 1.149,0)/max(.93*a + .4*b,0),max(10.28*l*l - 20.68*l + 10.51,0)/max(.46*b - 1.2*a,0),1);
+  --tone:calc(.8634*l + 1.2*alpha*(a*(a*(.008*b - .008*a - .006) - alpha*(.006*b + .0186) + l*(a*(.015*a*l - .005*a - .01*b - .014*l + .01) - .006*b - .09*l + .018*b*l + .085) + .0244) - .00144*alpha - .0092*b + l*(.018*b*l - .009*b - .033*l + .0248) + .0076) + .1367) calc(var(--z4)*(a - b*var(--z3))) calc(var(--z4)*(b + a*var(--z3))) / 1;
   --u:oklab(from oklab(from var(--m3v-source) l calc(a - .0025) calc(b - .0016)) l calc(a/var(--z8)) calc(b/var(--z8)) / var(--z8));
   --hpl:oklab(from oklch(from var(--u) l c calc(h - 50)) 0 a b / .4);
   --hsl:oklab(from oklch(from var(--u) l c calc(h - 49.6)) 0 a b / .3);
   --htl:oklab(from oklab(from var(--u) l calc((a - b*var(--z7))*var(--z2)) calc((b + a*var(--z7))*var(--z2))) 0 a b / .3);
-  --hnl:oklab(from oklab(from var(--u) l calc((a - b*var(--z5))*var(--z0)) calc((b + a*var(--z5))*var(--z0))) 0 a b / .08333333333);
-  --hvl:oklab(from oklab(from var(--u) l calc((a - b*var(--z6))*var(--z1)) calc((b + a*var(--z6))*var(--z1))) 0 a b / .1333333333);
+  --hnl:oklab(from oklab(from var(--u) l calc((a - b*var(--z5))*var(--z0)) calc((b + a*var(--z5))*var(--z0))) 0 a b / .0833);
+  --hvl:oklab(from oklab(from var(--u) l calc((a - b*var(--z6))*var(--z1)) calc((b + a*var(--z6))*var(--z1))) 0 a b / .1333);
   --r0:oklab(from oklab(from oklab(from var(--hnl) .98 a b) var(--tone)) l calc(a*var(--S)) calc(b*var(--S)));
   --r1:oklab(from oklab(from oklab(from var(--hnl) .06 a b) var(--tone)) l calc(a*var(--S)) calc(b*var(--S)));
   --r2:oklab(from oklab(from oklab(from var(--hnl) .04 a b) var(--tone)) l calc(a*var(--S)) calc(b*var(--S)));

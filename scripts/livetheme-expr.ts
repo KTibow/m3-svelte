@@ -317,16 +317,30 @@ export const print = (e: Node): string => {
       return e.n;
     case "call":
       return `${e.f}(${e.args.map(print).join(",")})`;
-    case "sum":
-      return e.terms
-        .map((t, i) => {
-          const s = print(t.e);
-          if (i) return `${t.s < 0 ? " - " : " + "}${s}`;
+    case "sum": {
+      // Each term as a sign and unsigned text: a term may carry its sign as a factor
+      // (-1*x, -.5*x) rather than in t.s.
+      const terms = e.terms.map((t) => {
+        let s = print(t.e),
+          sign = t.s;
+        if (s.startsWith("-")) {
+          sign = -sign;
+          s = s.startsWith("-1*") ? s.slice(3) : s.slice(1);
+        }
+        return { sign, s };
+      });
+      // Lead with a positive term where there is one: -1*x + y costs what y - x doesn't.
+      const at = terms.findIndex((t) => t.sign > 0 || /^[\d.]/.test(t.s));
+      if (at > 0) terms.unshift(...terms.splice(at, 1));
+      return terms
+        .map(({ sign, s }, i) => {
+          if (i) return `${sign < 0 ? " - " : " + "}${s}`;
           // a leading minus: anything starting with a number takes it (-.9*a), anything
           // else needs -1* (-a would be an identifier)
-          return t.s > 0 ? s : /^[\d.]/.test(s) ? `-${s}` : `-1*${s}`;
+          return sign > 0 ? s : /^[\d.]/.test(s) ? `-${s}` : `-1*${s}`;
         })
         .join("");
+    }
     case "prod":
       return e.fs
         .map((f, i) => {
