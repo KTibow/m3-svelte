@@ -399,7 +399,6 @@ const FITS = FIT_SETS[0];
 // curve stops giving up digits and terms at this same price; see livetheme-tune.ts.
 const LAMBDA = +(process.env.LAMBDA ?? 4);
 const PALETTE_WEIGHT = +(process.env.PALETTE_WEIGHT ?? 10);
-const tuned: { id: string; css: string; err: number; bytes: number }[] = [];
 // Tuning is the slow part, and pure: same tuner, data and price, same answer. So it is
 // cached in build/, keyed on all of those, and editing the emitter costs seconds.
 const { createHash } = await import("node:crypto");
@@ -462,7 +461,6 @@ const curve = (
       .digest("hex");
     const t = (CACHE[hash] ??= tune(candidates, { vars, y, w, scale }, lambda, overhead));
     if (!t) throw new Error(`${key}: no candidate could be evaluated`);
-    tuned.push({ id, css: t.css, err: t.err, bytes: t.bytes });
     return t.css;
   }
   // roles come through twice (see POOL); dump them once
@@ -673,7 +671,10 @@ for (const mode of ["light", "dark"] as const) {
     // fitted against WHAT THIS EXPRESSION PRODUCES rather than against MCU's exact
     // cusp. So a loose fit costs accuracy only insofar as it discards information the
     // roles needed; it does not add error of its own. Judge it by the final dE.
-    const gamCss = curve(`palette/${curveName}/gamut`, hu, gamRaw, wPal, 1000, 8, PALETTE_SIZE);
+    // (drawn from the shared tone, a 2021 variant's roles never read it)
+    const gamCss = TONE
+      ? null
+      : curve(`palette/${curveName}/gamut`, hu, gamRaw, wPal, 1000, 8, PALETTE_SIZE);
     // roles must see what CSS will really compute, not MCU's exact cusp
     let gamutCss: number[] | null = null;
     if (gamCss) {
@@ -1018,6 +1019,14 @@ console.log(
 // <div class="m3-custom" style="--m3v-custom: orange">
 {
   const t = toneText((x) => x);
+  // the colour as the themes see it: HCT's grey offset, and opaque, as color-mix would
+  // otherwise premultiply the hue riding in l
+  const [gx, gy] = GREY.map((g) => String(-g).slice(1));
+  // The custom colour's own hue goes in l, as atan2 straight off the colour: Chromium
+  // reads h as 0 in l when the origin is itself a relative colour.
+  const own = `oklab(from var(--m3v-custom) calc(mod(atan2(b - ${gy},a - ${gx}),360deg)/360deg) calc(a - ${gx}) calc(b - ${gy}) / 1)`;
+  const grey = (v: string) =>
+    `oklab(from var(${v}) l calc(a - ${String(-GREY[0]).slice(1)}) calc(b - ${String(-GREY[1]).slice(1)}) / 1)`;
   const role = (T: number) =>
     `oklab(from oklab(from oklab(from var(--m3x-k) ${n(T / 100)} a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)))`;
   const reg = ["--m3x-k"];
@@ -1049,8 +1058,9 @@ ${reg.map((x) => `@property ${x}{syntax:"<color>";inherits:true;initial-value:#0
   /* The palette: hue as a unit vector, chroma/120 in alpha. Harmonizing needs both hues
      at once, which no relative colour can read, so they are mixed: a 50% oklch mix lands
      on the half-way hue, while the colour's own hue rides along in l (h/360, halved by
-     the mix) and its chroma in c (offset so its hue is never powerless). */
-  --m3x-k: oklch(from color-mix(in oklch,oklch(from var(--m3v-custom) calc(h/360) calc(c + .05) h),oklch(from var(--m3v-source) 0 .05 h)) 0 1 calc(l*720 + clamp(-15*var(--m3v-custom-harmonize,1),mod(h - l*720 + 180,360) - 180,15*var(--m3v-custom-harmonize,1))) / max(.4,6*c - .3));
+     the mix) and its chroma in c (the source's is fixed at .05, so its hue is never
+     powerless). */
+  --m3x-k: oklch(from color-mix(in oklch,${own},oklch(from ${grey("--m3v-source")} 0 .05 h / 1)) 0 1 calc(l*720 + clamp(-15*var(--m3v-custom-harmonize,1),mod(h - l*720 + 180,360) - 180,15*var(--m3v-custom-harmonize,1))) / max(.4,6*c - .15));
   --m3x-s: ${t.S};
   --m3x-tone: ${t.tone};
   ${[...decl, ...aliases].join(";\n  ")};

@@ -43,8 +43,9 @@ This doesn't work with `vite-plugin-token-shaker`, which keeps theme colors on `
 ```
 
 The hue shifts up to 15° toward `--m3v-source` so the color sits well with the theme. Set
-`--m3v-custom-harmonize: 0` to keep it as given. Each `m3-custom` element has one custom
-color; nest another element for a second.
+`--m3v-custom-harmonize: 0` to keep it as given. A live theme sets `--m3v-source`; with a static
+theme, set it yourself, or the custom roles lose their hue. Each `m3-custom` element has one
+custom color; nest another element for a second.
 
 ## Choose a style
 

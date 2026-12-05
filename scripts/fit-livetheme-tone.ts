@@ -146,8 +146,9 @@ for (const C of [2, 4, 6, 8, 12, 16, 24, 36, 48, 64, 90, 120])
       t.push(T / 100);
       L.push(o[0]);
       K.push(Math.hypot(o[1], o[2]));
+      // CSS turns (a,b) to (a - b*D, b + a*D): a turn of atan(D), so D is fitted as tan
       const d = Math.atan2(o[2], o[1]) - th;
-      D.push(Math.atan2(Math.sin(d), Math.cos(d)));
+      D.push(Math.tan(Math.atan2(Math.sin(d), Math.cos(d))));
       // a hue error matters in proportion to how colourful the colour is
       wd.push(K.at(-1)! ** 2);
     }
@@ -162,12 +163,12 @@ const basis = (pows: string[], k0: string) =>
     .join(" + ");
 // For grey, OK L is exactly (T + 16)/116; the rest corrects for hue, chroma and tone.
 const Lf = tune(
-  [`.862*l + .138 + ${basis(["c", "c*l", "c*l*l", "c*c"], "0")}`],
+  [`.862*l + .138 + ${basis(["c", "c*l", "c*l*l", "c*c"], ".01")}`],
   { vars: V, y: L, w: L.map(() => 1), scale: 1000 },
   LAMBDA,
 )!;
 const Df = tune(
-  [basis(["", "l", "c", "c*l"], "0"), "0"],
+  [basis(["", "l", "c", "c*l"], ".01"), "0"],
   { vars: V, y: D, w: wd, scale: 100 },
   LAMBDA,
   (s) => (s === "0" ? 0 : 24),
@@ -176,15 +177,19 @@ const Df = tune(
 const fL = compile(Lf.css, ["a", "b", "c", "l"]),
   fD = compile(Df.css, ["a", "b", "c", "l"]),
   fE = compile(E.css, ["l", "a", "b"]);
+// That turn also stretches (a,b) by sqrt(1 + D*D), so K is fitted against chroma over
+// the stretch, and the edge it must stay under is divided by it too.
+const stretch = A.map((_, i) => Math.hypot(1, fD(1, [[A[i]], [B[i]], [c[i]], [t[i]]])[0]));
 const e = A.map((_, i) => {
   const col = [[A[i]], [B[i]], [c[i]], [t[i]]];
-  const th = Math.atan2(B[i], A[i]) + fD(1, col)[0];
-  return fE(1, [[fL(1, col)[0]], [Math.cos(th)], [Math.sin(th)]])[0];
+  const th = Math.atan2(B[i], A[i]) + Math.atan(fD(1, col)[0]);
+  return fE(1, [[fL(1, col)[0]], [Math.cos(th)], [Math.sin(th)]])[0] / stretch[i];
 });
+const Kt = K.map((k, i) => k / stretch[i]);
 // Below the edge, OK chroma is c times a gentle shape in tone and hue.
 const Kf = tune(
   [`min(c*(${basis(["", "l", "c", "l*l"], ".25")}),e)`],
-  { vars: { ...V, e }, y: K, w: K.map(() => 1), scale: 1000 },
+  { vars: { ...V, e }, y: Kt, w: K.map(() => 1), scale: 1000 },
   LAMBDA,
 )!;
 const k = Kf.css.match(/^min\((.*),e\)$/)?.[1] ?? Kf.css.match(/^min\(e,(.*)\)$/)?.[1];

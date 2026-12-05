@@ -331,7 +331,7 @@ export const print = (e: Node): string => {
       return e.fs
         .map((f, i) => {
           const s = f.e.k === "sum" || (f.div && f.e.k === "prod") ? `(${print(f.e)})` : print(f.e);
-          return i ? `${f.div ? "/" : "*"}${s}` : s;
+          return i ? `${f.div ? "/" : "*"}${s}` : f.div ? `1/${s}` : s;
         })
         .join("");
   }
@@ -369,7 +369,7 @@ export const toJs = (e: Node, param: (n: Node) => string | undefined = () => und
     case "sum":
       return `(${e.terms.map((t) => `${t.s < 0 ? "-" : "+"}${toJs(t.e, param)}`).join("")})`;
     case "prod":
-      return `(${e.fs.map((f, i) => `${i ? (f.div ? "/" : "*") : ""}${toJs(f.e, param)}`).join("")})`;
+      return `(${e.fs.map((f, i) => `${i ? (f.div ? "/" : "*") : f.div ? "1/" : ""}${toJs(f.e, param)}`).join("")})`;
   }
 };
 export const CSS_FNS: Record<string, (...x: number[]) => number> = FOLD;
