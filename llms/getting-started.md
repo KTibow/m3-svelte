@@ -65,5 +65,4 @@ Each component has a page in [components/](./components/README.md).
 
 ## Harmless warnings
 
-- pnpm may warn that `vite-plugin-functions-mixins` wants Vite 7. It works with Vite 8.
 - `svelte-check` reports `Unknown at rule @apply`. The Vite plugin handles `@apply` at build time.

@@ -1,5 +1,5 @@
 /**
- * Writes llms/components/*.md for the npm package, so agents and humans can read a
+ * Writes llms/components/*.md (and the page list in llms/README.md) for the npm package, so agents and humans can read a
  * component's usage without interpreting its source. Runs from prepack, after
  * svelte-package, because the prop types come from the emitted .d.ts files.
  */
@@ -120,4 +120,15 @@ for (const demo of await loadDemos()) {
 }
 
 await writeFile(`${OUT}/README.md`, `# Components\n\n${pages.join("\n")}\n`);
+
+// list the pages in llms/README.md too, so one read gets an agent every path it needs
+const readme = await readFile("llms/README.md", "utf8");
+const list = pages.map((line) => line.replace("](./", "](./components/")).join("\n");
+await writeFile(
+  "llms/README.md",
+  readme.replace(
+    /(<!-- components:start -->)[^]*?(<!-- components:end -->)/,
+    `$1\n\n${list}\n\n$2`,
+  ),
+);
 console.log(`llms: wrote ${pages.length} component pages`);
