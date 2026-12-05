@@ -1,0 +1,32 @@
+/* Custom colours, as Material's customColor: <div class="m3-custom" style="--m3v-custom: orange">
+   gives --m3c-custom, --m3c-on-custom, --m3c-custom-container and --m3c-on-custom-container.
+   The colour's hue, harmonized toward --m3v-source by up to 15deg (--m3v-custom-harmonize: 0
+   turns that off), at chroma 48 or the colour's own if more. Use it inside a live theme, or
+   set --m3v-source here too. */
+@property --m3x-k{syntax:"<color>";inherits:true;initial-value:#000}
+@property --m3x-40{syntax:"<color>";inherits:true;initial-value:#000}
+@property --m3x-80{syntax:"<color>";inherits:true;initial-value:#000}
+@property --m3x-20{syntax:"<color>";inherits:true;initial-value:#000}
+@property --m3x-90{syntax:"<color>";inherits:true;initial-value:#000}
+@property --m3x-30{syntax:"<color>";inherits:true;initial-value:#000}
+@property --m3x-10{syntax:"<color>";inherits:true;initial-value:#000}
+.m3-custom {
+  /* The palette: hue as a unit vector, chroma/120 in alpha. Harmonizing needs both hues
+     at once, which no relative colour can read, so they are mixed: a 50% oklch mix lands
+     on the half-way hue, while the colour's own hue rides along in l (h/360, halved by
+     the mix) and its chroma in c (the source's is fixed at .05, so its hue is never
+     powerless). */
+  --m3x-k: oklch(from color-mix(in oklch,oklab(from var(--m3v-custom) calc(mod(atan2(b - .0016,a - .0025),360deg)/360deg) calc(a - .0025) calc(b - .0016) / 1),oklch(from oklab(from var(--m3v-source) l calc(a - .0025) calc(b - .0016) / 1) 0 .05 h / 1)) 0 1 calc(l*720 + clamp(-15*var(--m3v-custom-harmonize,1),mod(h - l*720 + 180,360) - 180,15*var(--m3v-custom-harmonize,1))) / max(.4,6*c - .15));
+  --m3x-s: min(max(.1*l + .35*l*l + .0487,0)/max(.9*a + b*(.53*l - .57),0),max(.203*l,0)/max(.03*a + b,0),max(.2063*l - .03*l*l - .005,0)/max(a*(.08*l - .99) - b*(.164*l + .191),0),max(.215*l*l - .873*l + .66,0)/max(-.08*a*l - b,0),max(.74*l*l - 1.885*l + 1.149,0)/max(.93*a + .4*b,0),max(10.28*l*l - 20.68*l + 10.51,0)/max(.46*b - 1.2*a,0),1);
+  --m3x-tone: calc(.8634*l + 1.2*alpha*(a*(a*(.008*b - .008*a - .006) - alpha*(.006*b + .0186) + l*(a*(.015*a*l - .005*a - .01*b - .014*l + .01) - .006*b - .09*l + .018*b*l + .085) + .0244) - .00144*alpha - .0092*b + l*(.018*b*l - .009*b - .033*l + .0248) + .0076) + .1367) calc(1.2*alpha*(.096*alpha + l*(l*(.08*a + .054*b - .04*a*a*a) + .02) + .217)*(a - b*(.06*alpha + .13*l + a*a*(alpha*(.048*b - .072) - .14*l + .1) + b*(.075 - .048*alpha - .13*l) - .09))) calc(1.2*alpha*(.096*alpha + l*(l*(.08*a + .054*b - .04*a*a*a) + .02) + .217)*(b + a*(.06*alpha + .13*l + a*a*(alpha*(.048*b - .072) - .14*l + .1) + b*(.075 - .048*alpha - .13*l) - .09))) / 1;
+  --m3x-40: oklab(from oklab(from oklab(from var(--m3x-k) .4 a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)));
+  --m3x-80: oklab(from oklab(from oklab(from var(--m3x-k) .8 a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)));
+  --m3x-20: oklab(from oklab(from oklab(from var(--m3x-k) .2 a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)));
+  --m3x-90: oklab(from oklab(from oklab(from var(--m3x-k) .9 a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)));
+  --m3x-30: oklab(from oklab(from oklab(from var(--m3x-k) .3 a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)));
+  --m3x-10: oklab(from oklab(from oklab(from var(--m3x-k) .1 a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)));
+  --m3c-custom: light-dark(var(--m3x-40),var(--m3x-80));
+  --m3c-on-custom: light-dark(#fff,var(--m3x-20));
+  --m3c-custom-container: light-dark(var(--m3x-90),var(--m3x-30));
+  --m3c-on-custom-container: light-dark(var(--m3x-10),var(--m3x-90));
+}

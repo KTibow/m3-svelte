@@ -49,8 +49,7 @@ You still define `--m3-density` yourself, as in [getting-started.md](./getting-s
 ## Live themes
 
 `m3-svelte/etc/livetheme/` has themes that compute the whole scheme in CSS from one color,
-`--m3v-source`. They approximate Material Color Utilities rather than match it, so prefer a baked
-theme when the color is fixed.
+`--m3v-source`:
 
 ```css
 @import "m3-svelte/etc/livetheme/tonalspot2025.css";
@@ -61,5 +60,56 @@ theme when the color is fixed.
 }
 ```
 
-The other files there are other variants: `expressive`, `fruitsalad`, `neutral`, `rainbow` and
-`vibrant`, each for the 2021 or 2025 spec (`fruitsalad` and `rainbow` are 2021 only).
+`--m3v-source` takes any CSS color, such as `AccentColor` for the user's system accent, and can
+change at runtime:
+
+```ts
+document.documentElement.style.setProperty("--m3v-source", color);
+```
+
+To theme part of a page, add the class `m3-theme` to that element and set `--m3v-source` on it.
+This doesn't work with `vite-plugin-token-shaker`, which keeps theme colors on `:root`.
+
+The other files are other styles:
+
+| Style       | Files                                      | Look                     |
+| ----------- | ------------------------------------------ | ------------------------ |
+| Tonal Spot  | `tonalspot2025.css`, `tonalspot2021.css`   | The classic look         |
+| Vibrant     | `vibrant2025.css`, `vibrant2021.css`       | Vivid colors all around  |
+| Expressive  | `expressive2025.css`, `expressive2021.css` | Harmoniously rotated     |
+| Neutral     | `neutral2025.css`, `neutral2021.css`       | Almost grayscale         |
+| Rainbow     | `rainbow2021.css`                          | Vivid primary, drab rest |
+| Fruit Salad | `fruitsalad2021.css`                       | Spin the chroma around   |
+
+A live theme approximates Material Color Utilities (MCU) rather than matching it. It's close: for
+Tonal Spot 2025, the median color differs from MCU by 0.37 ΔE (OKLab × 100) and 99% of colors by
+under 2.5. It costs about 2.4 KB gzipped, plus the work of computing the colors on each page load.
+The rare large misses come from sources right next to a hue where MCU itself jumps: in the 2025
+styles a role's hue can swing 70–200° across one degree of source hue, and a source within a degree
+of such a jump can land on the other side, off by up to 30 ΔE in Vibrant 2025.
+
+So prefer a baked theme when the color is fixed. You also need one for:
+
+- exact MCU colors
+- a contrast level other than the default
+- the `Content`, `Fidelity`, `Monochrome` or `CMF` variants
+- the `dim`, `bright` and `fixed` roles, such as `--m3c-surface-dim`, which live themes omit
+
+## Add a custom color
+
+`m3-svelte/etc/livetheme/custom.css` turns any color into four roles, like MCU's `customColor`:
+
+```css
+@import "m3-svelte/etc/livetheme/custom.css";
+```
+
+```html
+<div class="m3-custom" style="--m3v-custom: orange">
+  <!-- --m3c-custom, --m3c-on-custom, --m3c-custom-container, --m3c-on-custom-container -->
+</div>
+```
+
+The hue shifts up to 15° toward `--m3v-source` so the color sits well with the theme. Set
+`--m3v-custom-harmonize: 0` to keep it as given. A live theme needs `--m3v-source` anyway; with a
+static theme, set it yourself, or the custom roles lose their hue. Each `m3-custom` element has
+one custom color; nest another element for a second.
