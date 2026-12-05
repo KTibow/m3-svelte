@@ -3,6 +3,7 @@
   import Button from "#lib/buttons/Button.svelte";
   import Icon from "#lib/misc/Icon.svelte";
   import { page } from "$app/state";
+  import { resolveColor, sourceColor } from "../state";
 
   let dialog: HTMLDialogElement | undefined = $state();
   // Stays mounted after the first open, so reopening keeps the chosen variant.
@@ -11,6 +12,10 @@
   $effect(() => {
     if (!dialog) return;
     if (page.state.themeModal) {
+      // The editor starts from the color the site's live theme is built from, so
+      // opening it, which swaps in its baked preview, doesn't change how the page looks.
+      const live = loaded ? undefined : resolveColor("var(--m3v-source)");
+      if (live != undefined) sourceColor.set(live);
       loaded = true;
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {

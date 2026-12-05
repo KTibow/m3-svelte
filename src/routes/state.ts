@@ -2,49 +2,9 @@ import { writable } from "svelte/store";
 import { pushState } from "$app/navigation";
 import { resolve } from "$app/paths";
 
-export const styling = writable(`:root {
-  color-scheme: light dark;
-  --m3c-surface: light-dark(#fdf7fe, #0f0d12);
-  --m3c-surface-container-lowest: light-dark(#ffffff, #000000);
-  --m3c-surface-container-low: light-dark(#f8f1fa, #141218);
-  --m3c-surface-container: light-dark(#f2ecf5, #1b181f);
-  --m3c-surface-container-high: light-dark(#ece6f0, #211e26);
-  --m3c-surface-container-highest: light-dark(#e7e0ec, #27242d);
-  --m3c-on-surface: light-dark(#34313a, #eae3ef);
-  --m3c-on-surface-variant: light-dark(#615d67, #afa9b4);
-  --m3c-outline: light-dark(#7e7983, #78737e);
-  --m3c-outline-variant: light-dark(#b6b0bb, #4a4650);
-  --m3c-inverse-surface: light-dark(#0f0d12, #fdf7fe);
-  --m3c-inverse-on-surface: light-dark(#a09ba1, #575459);
-  --m3c-primary: light-dark(#655789, #cec0ec);
-  --m3c-on-primary: light-dark(#fdf7ff, #453a5f);
-  --m3c-primary-container: light-dark(#d2c0f9, #574c72);
-  --m3c-on-primary-container: light-dark(#483a6a, #eadeff);
-  --m3c-inverse-primary: light-dark(#d2c0f9, #64597f);
-  --m3c-secondary: light-dark(#635c71, #ccc2db);
-  --m3c-on-secondary: light-dark(#fdf7ff, #433d51);
-  --m3c-secondary-container: light-dark(#e8def8, #3e384c);
-  --m3c-on-secondary-container: light-dark(#554e63, #c4bbd4);
-  --m3c-tertiary: light-dark(#7c5270, #ffcfee);
-  --m3c-on-tertiary: light-dark(#fff7f9, #69415f);
-  --m3c-tertiary-container: #f4bfe2;
-  --m3c-on-tertiary-container: #603955;
-  --m3c-error: light-dark(#a8364b, #f97386);
-  --m3c-on-error: light-dark(#fff7f7, #490013);
-  --m3c-error-container: light-dark(#f97386, #871c34);
-  --m3c-on-error-container: light-dark(#6e0523, #ff97a3);
-  --m3c-shadow: #000000;
-  --m3c-scrim: #000000;
-  --m3c-on-on-primary: light-dark(#655788, #cebfec);
-  --m3c-primary-container-subtle: light-dark(#e2d3ff, #302649);
-  --m3c-on-primary-container-subtle: light-dark(#534575, #b2a4cf);
-  --m3c-secondary-container-subtle: light-dark(#e0d6ef, #2f293c);
-  --m3c-on-secondary-container-subtle: light-dark(#50495e, #b0a7bf);
-  --m3c-tertiary-container-subtle: light-dark(#ffcbed, #43203b);
-  --m3c-on-tertiary-container-subtle: light-dark(#67405d, #ce9cbe);
-  --m3c-error-container-subtle: light-dark(#ffced2, #5f001c);
-  --m3c-on-error-container-subtle: light-dark(#8f2339, #ff8796);
-}`);
+// The site wears the live theme from app.css, as an app following the quick start would.
+// The theme editor previews a baked theme by putting its CSS here, which overrides it.
+export const styling = writable("");
 export const appType = writable("vanilla");
 export const sourceColor = writable(0xffd0bcff);
 export const secondarySourceColor = writable(0xffffcfee);
@@ -54,4 +14,17 @@ export const openThemeModal = (e: MouseEvent) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   pushState(resolve("theme"), { themeModal: true });
+};
+
+/** a CSS color as ARGB, as this page resolves it; undefined if it doesn't parse */
+export const resolveColor = (css: string) => {
+  const temp = document.createElement("div");
+  temp.style.color = css;
+  document.body.appendChild(temp);
+  const resolved = getComputedStyle(temp).color;
+  document.body.removeChild(temp);
+  const match = resolved.match(/\d+/g);
+  if (!match) return undefined;
+  const [r, g, b] = match.map(Number);
+  return (0xff << 24) | (r << 16) | (g << 8) | b;
 };
