@@ -28,6 +28,24 @@ document.documentElement.style.setProperty("--m3v-source", color);
 To theme part of a page, add the class `m3-theme` to that element and set `--m3v-source` on it.
 This doesn't work with `vite-plugin-token-shaker`, which keeps theme colors on `:root`.
 
+## Add a custom color
+
+`m3-svelte/etc/livetheme/custom.css` turns any color into four roles, like MCU's `customColor`:
+
+```css
+@import "m3-svelte/etc/livetheme/custom.css";
+```
+
+```html
+<div class="m3-custom" style="--m3v-custom: orange">
+  <!-- --m3c-custom, --m3c-on-custom, --m3c-custom-container, --m3c-on-custom-container -->
+</div>
+```
+
+The hue shifts up to 15° toward `--m3v-source` so the color sits well with the theme. Set
+`--m3v-custom-harmonize: 0` to keep it as given. Each `m3-custom` element has one custom
+color; nest another element for a second.
+
 ## Choose a style
 
 Swap the import for another file in `m3-svelte/etc/livetheme/`:
@@ -44,11 +62,11 @@ Swap the import for another file in `m3-svelte/etc/livetheme/`:
 ## Live or static
 
 A live theme is an approximation of Material Color Utilities (MCU) in CSS. It's close: for
-Tonal Spot 2025, the median color differs from MCU by 0.37 ΔE (OKLab × 100), and the worst
-measured case by 4.5. It costs about 2.5 KB gzipped, plus the work of computing the colors on each
-page load. Vibrant 2025 and Expressive 2025 are the least accurate styles: a few roles there jump
-abruptly in MCU (Expressive 2025's tertiary hue swings 200° across one degree of source hue), and
-a source color right at such a jump can be off by up to 28 ΔE.
+Tonal Spot 2025, the median color differs from MCU by 0.37 ΔE (OKLab × 100) and 99% of colors by
+under 2.5. It costs about 2.4 KB gzipped, plus the work of computing the colors on each page load.
+The rare large misses come from sources right next to a hue where MCU itself jumps: in the 2025
+styles a role's hue can swing 70–200° across one degree of source hue, and a source within a degree
+of such a jump can land on the other side, off by up to 30 ΔE in Vibrant 2025.
 
 Bake a static theme when the color is fixed. It's exact MCU output, smaller, and its tokens can be
 inlined and removed when unused by `vite-plugin-token-shaker`. You need a static theme for:

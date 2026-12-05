@@ -42,7 +42,7 @@
  *  - A relative colour inherits its origin's alpha, so the final colour resets it.
  */
 import { writeFile, readFile, mkdir } from "node:fs/promises";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import {
   DynamicScheme,
@@ -295,6 +295,17 @@ const CSS_KEY: Record<string, string> = {
   errorPalette: "e",
 };
 
+// HCT gives grey a hue (about 209) because CAM16 sees neutral grey as slightly tinted.
+// In OK, grey has none, so a near-grey source would take whatever hue its rounding
+// gave it. A constant offset in (a,b) before normalising stands in for that tint: it
+// gives pure grey MCU's hue and halves the hue error of near-greys (19 -> 9 deg rms).
+const GREY = [-0.0025, -0.0016];
+const okSource = (argb: number) => {
+  const [L, C, H] = argbToOklch(argb);
+  const a = C * Math.cos(H * DEG_TO_RAD) + GREY[0],
+    b = C * Math.sin(H * DEG_TO_RAD) + GREY[1];
+  return [L, Math.hypot(a, b), Math.atan2(b, a) / DEG_TO_RAD];
+};
 const SOURCES: { hct: Hct; hctH: number; okL: number; okC: number; okH: number }[] = [];
 for (let h = 0; h < 360; h += 2)
   for (const [c, t] of [
@@ -304,17 +315,18 @@ for (let h = 0; h < 360; h += 2)
     [65, 55],
     [90, 50],
     [45, 70],
+    [6, 50],
   ]) {
     const hct = Hct.from(h, c, t);
     if (Math.abs(circularDiff(hct.hue, h)) > 1.5) continue;
-    const ok = argbToOklch(hct.toInt());
+    const ok = okSource(hct.toInt());
     SOURCES.push({ hct, hctH: hct.hue, okL: ok[0], okC: ok[1], okH: ok[2] });
   }
 // A hue-ordered spine for locating breakpoints. The pooled SOURCES array is ordered by
 // (hue, chroma, tone), so consecutive entries jump around in OK hue.
 const SPINE = Array.from({ length: 1440 }, (_, i) => {
   const hct = Hct.from((i * 360) / 1440, 50, 50);
-  return { hct, hctH: hct.hue, okH: argbToOklch(hct.toInt())[2] };
+  return { hct, hctH: hct.hue, okH: okSource(hct.toInt())[2] };
 });
 const SCHEMES = {
   light: SOURCES.map((s) => scheme(s.hct, false)),
@@ -488,7 +500,8 @@ const boundaryCurve = (hctHue: number, okAt: number) => {
     for (let t = 15; t <= 92; t += 3) {
       const hct = Hct.from(hctHue, c, t);
       if (Math.abs(hct.chroma - c) > 2 || Math.abs(circularDiff(hct.hue, hctHue)) > 0.5) continue;
-      const [l, ch, h] = argbToOklch(hct.toInt());
+      // the source as CSS sees it, grey offset and all
+      const [l, ch, h] = okSource(hct.toInt());
       C.push(ch);
       L.push(l);
       y.push(okAt + circularDiff(h, okAt));
@@ -501,6 +514,29 @@ const boundaryCurve = (hctHue: number, okAt: number) => {
     BOUNDARY_LAMBDA,
   );
   return t?.css ?? at;
+};
+// --- the tone system ---------------------------------------------------------
+// Every role in MCU is palette.tone(T). scripts/livetheme-tone.json is that as CSS: L,
+// K (chroma, before the gamut) and D (a hue turn) in the palette's unit hue (a,b), its
+// chroma c = C/100 (capped at 1.2) and l = T/100; and `edge`, the sRGB gamut edge at
+// lightness l as a min over sides d(l)/(p*a + q*b). scripts/fit-livetheme-tone.ts
+// makes it. A 2021 variant is drawn entirely from it: its tones are constants, so each
+// role is one line naming a palette and a tone. 2025 chooses tones by rules that jump
+// with hue, and there per-role fits still come out ahead.
+const TONE_DATA: { L: string; K: string; D: string; edge: string } = JSON.parse(
+  readFileSync(new URL("./livetheme-tone.json", import.meta.url), "utf8"),
+);
+const TONE = variant.endsWith("2021") ? TONE_DATA : null;
+// a palette's chroma belongs to the palette, not to any one role: fitted once
+const palChroma = new Map<string, string>();
+// a constant, or a fit in the palette's hue as CSS computes it
+const fitPalette = (palette: any, y: number[], scale: number) => {
+  if (y.every((v) => Math.abs(v - y[0]) < 1e-4)) return n(+y[0].toFixed(3));
+  const terms = ["a", "b", "a*b", "a*a", "a*a*b", "a*a*a", "a*b*b", "b*b*b"];
+  const mean = y.reduce((t, v) => t + v, 0) / y.length;
+  const cand = [mean.toFixed(3), ...terms.map((m) => `.01*${m}`)].join(" + ");
+  const vars = { a: palette.hu.a, b: palette.hu.b };
+  return tune([cand], { vars, y, w: palette.wPal, scale }, LAMBDA)!.css;
 };
 const palInfo = new Map<string, any>();
 // MCU often uses the same palette in light and dark (always, in 2021). Then the dark
@@ -693,6 +729,22 @@ for (const pass of [0, 1]) {
       if (!p) continue;
       const key = `${CSS_KEY[p]}${mode[0]}`;
       const palette = palInfo.get(key);
+      if (TONE) {
+        if (!pooling) {
+          if (!palChroma.has(palette.key)) {
+            const Cs = SCHEMES[mode].map((s) => Math.min((s as any)[p].chroma, 120) / 100);
+            palChroma.set(palette.key, fitPalette(palette, Cs, 300));
+          }
+          // dE per unit of T/100 is about 86: OK L runs (T + 16)/116
+          const T = fitPalette(
+            palette,
+            SCHEMES[mode].map((s) => role.getTone(s) / 100),
+            860,
+          );
+          entries.push({ role: roleName, mode, key: palette.key, T });
+        }
+        continue;
+      }
       if (!palette.gamutCss) continue; // palette layer not fitted yet; nothing to dump against
       const out = argbs.map((v) => argbToOklch(v));
       const vars = { a: palette.hu.a, b: palette.hu.b, l: palette.gamutCss };
@@ -788,7 +840,9 @@ const usedKeys = new Set(entries.filter((e) => !e.literal).map((e) => e.key));
 const CE = hoistable("max(hypot(a,b),.00001)");
 const pd: string[] = [];
 // --u carries: L = source lightness, (a,b) = unit hue vector, alpha = source chroma
-pd.push(`--u:oklab(from var(--m3v-source) l calc(a/${CE}) calc(b/${CE}) / ${CE})`);
+pd.push(
+  `--u:oklab(from oklab(from var(--m3v-source) l calc(a - ${String(-GREY[0]).slice(1)}) calc(b - ${String(-GREY[1]).slice(1)})) l calc(a/${CE}) calc(b/${CE}) / ${CE})`,
+);
 // Two palettes can come out identical (2025's error palette is the same in light and
 // dark); the second then just points at the first.
 const paletteName = new Map<string, string>();
@@ -839,7 +893,11 @@ for (const [key, palette] of palInfo) {
     base = `oklch(from ${base} l c ${channel(`h + ${turn.toFixed(HUE_DIGITS)}`)})`;
   // Alpha goes back to 1 here: the roles read only l, a and b, so resetting it once
   // per palette saves doing it in every role.
-  const expr = `oklab(from ${base} ${channel(palette.gamCss)} a b / 1)`;
+  // With the tone system no role reads the cusp, and the palette carries its chroma
+  // (/1.2, to fit) in alpha, where the shared tone reads it.
+  const expr = TONE
+    ? `oklab(from ${base} 0 a b / ${channel(`(${palChroma.get(palette.key)})/1.2`)})`
+    : `oklab(from ${base} ${channel(palette.gamCss)} a b / 1)`;
   const same = paletteByExpr.get(expr);
   if (same) {
     paletteName.set(key, same);
@@ -856,6 +914,11 @@ const backingByExpr = new Map<string, string>();
 const aliases = Object.entries(byRole).map(([rn, m]: [string, any]) => {
   const one = (e: any) => {
     if (e.literal) return e.literal;
+    if (e.T !== undefined) {
+      // the palette at tone T, through the shared tone, then pulled inside the gamut
+      const at = `oklab(from var(${paletteName.get(e.key)}) ${channel(e.T)} a b)`;
+      return `oklab(from oklab(from ${at} var(--tone)) l calc(a*var(--S)) calc(b*var(--S)))`;
+    }
     const from = `var(${paletteName.get(e.key)})`;
     // tuned in radians, see curve()
     const H: string = e.H;
@@ -900,6 +963,25 @@ const aliases = Object.entries(byRole).map(([rn, m]: [string, any]) => {
 //
 // The registered colours stay out of @layer tokens because token-shaker renames what it
 // finds there, which would orphan the @property rules.
+// The shared tone and edge: unregistered, so they are text that resolves in whichever
+// relative colour uses them. --tone reads l as T/100, alpha as the palette's chroma and
+// (a,b) as its hue, and ends with / 1 to put alpha back. min(1, edge) on an
+// unnormalized (a,b) is the factor that brings a colour back to the gamut edge, as
+// every side d/(p*a + q*b) scales as 1/chroma.
+const toneText = (hoist: (s: string) => string) => {
+  const sub = (x: string) => x.replaceAll(/\bc\b/g, "(1.2*alpha)");
+  const k = hoist(factor(sub(TONE_DATA.K))),
+    d = hoist(factor(sub(TONE_DATA.D)));
+  return {
+    S: channel(`min(1,${TONE_DATA.edge})`),
+    tone: `${channel(sub(TONE_DATA.L))} calc(${k}*(a - b*${d})) calc(${k}*(b + a*${d})) / 1`,
+  };
+};
+const toneDecls = () => {
+  if (!TONE) return [];
+  const t = toneText(hoistable);
+  return [`--S:${t.S}`, `--tone:${t.tone}`];
+};
 const registered = [...pd, ...backing].map((x) => x.slice(0, x.indexOf(":")));
 const css = `${registered
   .map((x) => `@property ${x}{syntax:"<color>";inherits:true;initial-value:#000}`)
@@ -916,7 +998,7 @@ const css = `${registered
   }
 }
 :root, .m3-theme {
-${usesH ? "  --H:(1000*mod(h,360));\n" : ""}${hoistPass([...pd, ...backing])}
+${usesH ? "  --H:(1000*mod(h,360));\n" : ""}${hoistPass([...toneDecls(), ...pd, ...backing])}
 }
 `;
 // Alongside the library's other stylesheets, so svelte-package ships it and it is
@@ -929,3 +1011,50 @@ console.log(
   `${variant}: ${ROLES.length} roles -> src/lib/etc/livetheme/${variant}.css` +
     `  ${(css.length / 1024).toFixed(1)} KB raw, ${gzipSync(css).length} B gzip`,
 );
+
+// --- custom colours -----------------------------------------------------------
+// Material's customColor, from any colour, through the same shared tone. Independent of
+// the variant, so one file serves every theme. Usage:
+// <div class="m3-custom" style="--m3v-custom: orange">
+{
+  const t = toneText((x) => x);
+  const role = (T: number) =>
+    `oklab(from oklab(from oklab(from var(--m3x-k) ${n(T / 100)} a b) var(--m3x-tone)) l calc(a*var(--m3x-s)) calc(b*var(--m3x-s)))`;
+  const reg = ["--m3x-k"];
+  const decl: string[] = [];
+  const ref = (T: number) => {
+    if (T === 100) return "#fff";
+    const name = `--m3x-${T}`;
+    if (!reg.includes(name)) {
+      reg.push(name);
+      decl.push(`${name}: ${role(T)}`);
+    }
+    return `var(${name})`;
+  };
+  // [role, light tone, dark tone], as customColor
+  const roles: [string, number, number][] = [
+    ["custom", 40, 80],
+    ["on-custom", 100, 20],
+    ["custom-container", 90, 30],
+    ["on-custom-container", 10, 90],
+  ];
+  const aliases = roles.map(([r, l, d]) => `--m3c-${r}: light-dark(${ref(l)},${ref(d)})`);
+  const custom = `/* Custom colours, as Material's customColor: <div class="m3-custom" style="--m3v-custom: orange">
+   gives --m3c-custom, --m3c-on-custom, --m3c-custom-container and --m3c-on-custom-container.
+   The colour's hue, harmonized toward --m3v-source by up to 15deg (--m3v-custom-harmonize: 0
+   turns that off), at chroma 48 or the colour's own if more. Use it inside a live theme, or
+   set --m3v-source here too. */
+${reg.map((x) => `@property ${x}{syntax:"<color>";inherits:true;initial-value:#000}`).join("\n")}
+.m3-custom {
+  /* The palette: hue as a unit vector, chroma/120 in alpha. Harmonizing needs both hues
+     at once, which no relative colour can read, so they are mixed: a 50% oklch mix lands
+     on the half-way hue, while the colour's own hue rides along in l (h/360, halved by
+     the mix) and its chroma in c (offset so its hue is never powerless). */
+  --m3x-k: oklch(from color-mix(in oklch,oklch(from var(--m3v-custom) calc(h/360) calc(c + .05) h),oklch(from var(--m3v-source) 0 .05 h)) 0 1 calc(l*720 + clamp(-15*var(--m3v-custom-harmonize,1),mod(h - l*720 + 180,360) - 180,15*var(--m3v-custom-harmonize,1))) / max(.4,6*c - .3));
+  --m3x-s: ${t.S};
+  --m3x-tone: ${t.tone};
+  ${[...decl, ...aliases].join(";\n  ")};
+}
+`;
+  await writeFile(new URL("../src/lib/etc/livetheme/custom.css", import.meta.url), custom);
+}
