@@ -90,7 +90,9 @@ Import `app.css` from your root `+layout.svelte` (or your entry file without Sve
 <Button onclick={() => alert("Hello world")}>Click me</Button>
 ```
 
-Each component has a page in [components/](./components/README.md).
+Each component has a page in [components/](./components/README.md). Use them instead of writing
+your own. For your app's navigation, start from the layout in
+[Nav for C/M/L/X](./components/nav-for-c-m-l-x.md).
 
 ## Harmless warnings
 

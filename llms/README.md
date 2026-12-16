@@ -12,6 +12,12 @@ docs, see the [website](https://kendell.dev/m3-svelte/).
 | [components/](#components)                 | use a specific component: examples, props, defaults          |
 | [examples/](./examples/)                   | see whole apps: a todo list, a notes app, a docs site        |
 
+**Use the components below instead of writing your own.** Before you build any piece of Material
+UI, check the list. Navigation in particular is already here: use
+[Nav for C/M/L/X](./components/nav-for-c-m-l-x.md) for an app's main navigation (a bottom bar on
+phones, a rail on bigger windows) or [Navigation Rail](./components/navigation-rail.md) for a
+collapsible rail. Don't hand-write a `<nav>` with your own buttons.
+
 To find something, try `grep -ril "date picker" node_modules/m3-svelte/llms`.
 
 ## Components

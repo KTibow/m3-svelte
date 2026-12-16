@@ -1323,6 +1323,55 @@ let items = $derived(
 
 ## Nav for C/M/L/X
 
+Notes:
+
+This is your app's main navigation: use it instead of building a nav bar, rail or drawer yourself. With `variant="auto"` on the `NavCMLX` and every `NavCMLXItem`, it follows Material 3's window sizes: a bottom bar below 52.5rem, a rail from 52.5rem, and an expanded rail from 100rem. It doesn't place itself, so lay out the page around it:
+
+```svelte
+<script>
+  import { page } from "$app/state";
+  import { NavCMLX, NavCMLXItem } from "m3-svelte";
+  import iconHome from "@ktibow/iconset-material-symbols/home";
+  import iconSettings from "@ktibow/iconset-material-symbols/settings";
+
+  let { children } = $props();
+  const items = [
+    { href: "/", text: "Home", icon: iconHome },
+    { href: "/settings", text: "Settings", icon: iconSettings },
+  ];
+</script>
+
+<div class="app">
+  <NavCMLX variant="auto">
+    {#each items as { href, text, icon }}
+      <NavCMLXItem variant="auto" {href} {text} {icon} selected={page.url.pathname == href} />
+    {/each}
+  </NavCMLX>
+  <main>{@render children()}</main>
+</div>
+
+<style>
+  .app {
+    display: flex;
+    flex-direction: column-reverse;
+    height: 100dvh;
+    --m3v-bottom-offset: 5rem;
+  }
+  main {
+    flex: 1;
+    overflow-y: auto;
+  }
+  @media (width >= 52.5rem) {
+    .app {
+      flex-direction: row;
+      --m3v-bottom-offset: 0;
+    }
+  }
+</style>
+```
+
+With `href`, an item is a link. Without it, an item is a button that's disabled while `selected`. For a collapsible rail with a FAB and a menu button, use Navigation Rail.
+
 Minimal demo:
 
 ```svelte
@@ -1402,6 +1451,44 @@ let item = $state("a");
 ```
 
 ## Navigation Rail
+
+Notes:
+
+This is Material 3 Expressive's rail: it collapses to icons, expands to show labels, and can hold a FAB. Use it instead of building a rail yourself. If you want a bottom bar on phones and a rail on bigger windows, use Nav for C/M/L/X instead.
+
+It takes the height of its parent and doesn't position itself, so put it in a full-height row next to your content:
+
+```svelte
+<div class="app">
+  <NavigationRail>
+    <NavigationRailItem label="Home" icon={iconHome} href="/" active={page.url.pathname == "/"} />
+    <NavigationRailItem
+      label="Settings"
+      icon={iconSettings}
+      href="/settings"
+      active={page.url.pathname == "/settings"}
+    />
+  </NavigationRail>
+  <main>{@render children()}</main>
+</div>
+
+<style>
+  .app {
+    display: flex;
+    height: 100dvh;
+  }
+  main {
+    flex: 1;
+    overflow-y: auto;
+  }
+</style>
+```
+
+- `collapse`: `"normal"` shows a menu button that expands it, `"full"` hides the rail until that button is pressed, and `"no"` removes the button
+- `modal`: when expanded, the rail covers the content with a scrim instead of pushing it. Escape and clicking the scrim close it.
+- `bind:open`: whether it's expanded
+- `iconType`: `"left"` shows icons with labels, `"full"` shows only icons
+- An item is a link with `href`, and a button otherwise. Mark the current one with `active`.
 
 Minimal demo:
 

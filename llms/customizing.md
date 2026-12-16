@@ -29,6 +29,11 @@ a template: your layout, fonts and CSS reset are up to you.
 
 ## Build your own components
 
+Only do this for something M3 Svelte doesn't have. Check the
+[component list](./README.md#components) first: hand-written versions of components that already
+exist miss the states, motion, accessibility and window sizes that the real ones handle. The most
+common mistake is a hand-written navigation rail or bar. Use `NavCMLX` or `NavigationRail` instead.
+
 ```svelte
 <button class="m3-layer">Click me</button>
 
